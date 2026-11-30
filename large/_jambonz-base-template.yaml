@@ -27,6 +27,10 @@ Metadata:
           - URLPortal
           - AllowedSshCidr
       - Label:
+          default: "Operator access - SSH by default; Session Manager is opt-in"
+        Parameters:
+          - EnableSessionManager
+      - Label:
           default: "Web tier - single instance by default; set these to put it behind a load balancer"
         Parameters:
           - WebServerDeployment
@@ -104,11 +108,13 @@ Metadata:
           - MtlsVerifyServerName
     ParameterLabels:
       KeyName:
-        default: "REQUIRED - EC2 key pair for SSH access"
+        default: "REQUIRED (unless EnableSessionManager is true) - EC2 key pair for SSH access"
+      EnableSessionManager:
+        default: "Reach the servers through AWS Systems Manager Session Manager?"
       URLPortal:
         default: "REQUIRED - DNS name you will point at the web server"
       AllowedSshCidr:
-        default: "REQUIRED - SSH source CIDR (your IP /32 or VPN range)"
+        default: "REQUIRED (unless EnableSessionManager is true) - SSH source CIDR (your IP /32 or VPN range)"
       ApibanKey:
         default: "optional - apiban.org API key (SIP blocklist)"
       KrispApiKey:
@@ -166,9 +172,19 @@ Parameters:
       - false
     Default: true
   
+  # A plain String, not AWS::EC2::KeyPair::KeyName: that type cannot be left blank,
+  # and with EnableSessionManager=true a deployment may run with no key pair at all.
   KeyName:
-    Description: "The keypair that you will use to access the EC2 instances via ssh"
-    Type: "AWS::EC2::KeyPair::KeyName"
+    Description: "Name of the EC2 key pair used to SSH to the instances. REQUIRED unless EnableSessionManager is true, when it may be left blank to launch every server without a key pair."
+    Type: String
+    Default: ""
+  EnableSessionManager:
+    Description: "Set true to reach the servers through AWS Systems Manager Session Manager: starts the SSM agent on every server and attaches the AmazonSSMManagedInstanceCore policy to every instance role. KeyName and AllowedSshCidr may then be left blank, which leaves no key pair and no SSH rule. Needs jambonz images that include the SSM agent, and a route from every server to the Systems Manager endpoints. Default false: access is by SSH, as before."
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
 
   InstanceTypeSbcSip:
     Description: "EC2 instance type for SBC SIP server. Leave BLANK for an architecture- and region-optimized default (amd64: c5n.xlarge, or c5.xlarge/t3.xlarge where c5n is unavailable; arm64: c7g.xlarge, falling back to t4g.xlarge or c6g.xlarge where c7g is unavailable). If specified, must match the selected Architecture."
@@ -256,10 +272,11 @@ Parameters:
       - 64
       - 128
   AllowedSshCidr:
-    Description: "REQUIRED - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet."
+    Description: "REQUIRED unless EnableSessionManager is true - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet. With EnableSessionManager true it may be left blank, and no SSH rule is created."
     Type: String
-    AllowedPattern: \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}
-    ConstraintDescription: must be a valid network CIDR
+    Default: ""
+    AllowedPattern: ^$|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}$
+    ConstraintDescription: must be a valid network CIDR, or blank when EnableSessionManager is true
   AllowedHttpCidr:
     Description: Please set CIDR to x.x.x.x/32 to allow one specific IP address http(s) access, 0.0.0.0/0 to allow all IP addresses access, or another CIDR range.
     Type: String
@@ -478,6 +495,15 @@ Parameters:
       - "false"
 
 Rules:
+  # SSH stays the only way in unless Session Manager is switched on, so its two
+  # parameters stay required in that case (they were required by type before)
+  SshAccessRequiredWithoutSessionManager:
+    RuleCondition: !Equals [!Ref EnableSessionManager, "false"]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref KeyName, ""]]
+        AssertDescription: "KeyName is required unless EnableSessionManager is true: without either there is no way to reach the servers."
+      - Assert: !Not [!Equals [!Ref AllowedSshCidr, ""]]
+        AssertDescription: "AllowedSshCidr is required unless EnableSessionManager is true: without either there is no way to reach the servers."
   WebCertificateRequiredForAutoscaling:
     RuleCondition: !Equals [!Ref WebServerDeployment, autoscaling-alb]
     Assertions:
@@ -552,6 +578,9 @@ Conditions:
   ShouldEnableCloudWatch: !Equals [!Ref Cloudwatch, "true"]
   EnableEBSEncryptionCondition: !Equals [!Ref EnableEBSEncryption, "true"]
   HasPermissionsBoundary: !Not [!Equals [!Ref PermissionsBoundaryArn, ""]]
+  UseSessionManager: !Equals [!Ref EnableSessionManager, "true"]
+  HasKeyName: !Not [!Equals [!Ref KeyName, ""]]
+  HasSshCidr: !Not [!Equals [!Ref AllowedSshCidr, ""]]
 
   # Instance type conditions - use regional defaults when parameter is blank
   UseDefaultSbcSipInstanceType: !Equals [!Ref InstanceTypeSbcSip, ""]
@@ -783,6 +812,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -924,12 +954,14 @@ Resources:
       GroupName: !Sub '${AWS::StackName}-jambonz-ssh-sg'
       GroupDescription: !Sub 'Security group for ssh to ${AWS::StackName} jambonz cluster'
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: !Ref AllowedSshCidr
-          Description: Allow SSH access
+      SecurityGroupIngress: !If
+        - HasSshCidr
+        - - IpProtocol: tcp
+            FromPort: 22
+            ToPort: 22
+            CidrIp: !Ref AllowedSshCidr
+            Description: Allow SSH access
+        - !Ref AWS::NoValue
 
   RedisSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -1272,7 +1304,7 @@ Resources:
           - UseDefaultRecordingInstanceType
           - !FindInMap [ArchInstanceTypeDefaults, !Ref Architecture, RecordingServerDefault]
           - !Ref RecordingInstanceType
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         IamInstanceProfile:
           Name: !Ref RecordingInstanceProfile
         SecurityGroupIds:
@@ -1292,6 +1324,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 # Set default user based on OS
                 if grep -q 'ID="rhel"' /etc/os-release; then
                     DEFAULT_USER=ec2-user
@@ -1556,6 +1592,10 @@ Resources:
       PermissionsBoundary: !If [HasPermissionsBoundary, !Ref PermissionsBoundaryArn, !Ref AWS::NoValue]
       Description: jambonz monitoring server
       RoleName: !Sub '${AWS::StackName}-monitoring-ec2-role'
+      ManagedPolicyArns: !If
+        - UseSessionManager
+        - [!Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore']
+        - !Ref AWS::NoValue
       AssumeRolePolicyDocument:
         Statement:
         - Effect: Allow
@@ -1605,7 +1645,7 @@ Resources:
       SecurityGroupIds:
         - Ref: SshSecurityGroup
         - Ref: MonitoringSecurityGroup
-      KeyName: !Ref KeyName
+      KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
       Monitoring: true
       BlockDeviceMappings:
         - DeviceName: /dev/xvda
@@ -1619,6 +1659,10 @@ Resources:
           Fn::Sub:
             - |
               #!/bin/bash -xe
+              # Session Manager (EnableSessionManager): the agent ships disabled in the image
+              if [[ "${EnableSessionManager}" == "true" ]]; then
+                sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+              fi
               # restart heplify-server
               sudo systemctl restart heplify-server.service
 
@@ -1704,6 +1748,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -1839,7 +1884,7 @@ Resources:
           GroupName: !Ref MyPlacementGroup
         IamInstanceProfile:
           Name: !Ref SbcSipInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         NetworkInterfaces:
           - AssociatePublicIpAddress: true
             Groups:
@@ -1860,6 +1905,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 echo "running jambonz user data script"
 
                 # Detecting the Linux distribution
@@ -2251,6 +2300,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -2307,7 +2357,7 @@ Resources:
           GroupName: !Ref MyPlacementGroup
         IamInstanceProfile:
           Name: !Ref FeatureServerInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         NetworkInterfaces:
           - AssociatePublicIpAddress: true
             Groups:
@@ -2328,6 +2378,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash -e
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 #
                 # Cache a bucket name on this host
                 echo "running jambonz user data script"
@@ -2547,6 +2601,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -2615,7 +2670,7 @@ Resources:
             DeviceIndex: 0
         IamInstanceProfile:
           Name: !Ref SbcRtpServerInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         BlockDeviceMappings:
           - DeviceName: /dev/xvda
             Ebs:
@@ -2630,6 +2685,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
 
                 echo "running jambonz user data script"
 
@@ -2833,6 +2892,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -2885,7 +2945,7 @@ Resources:
         SecurityGroupIds:
           - !Ref SshSecurityGroup
           - !Ref WebserverSecurityGroup
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         Monitoring:
           Enabled: true
         BlockDeviceMappings:
@@ -2902,6 +2962,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash -xe
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
 
                 echo "running jambonz user data script"
 

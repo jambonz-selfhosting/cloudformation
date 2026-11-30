@@ -32,7 +32,7 @@ The large deployment creates:
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `Architecture` | CPU architecture: `amd64` (x86_64) or `arm64` (Graviton). Allowed values are limited to the architectures whose AMIs were copied | amd64 |
-| `KeyName` | EC2 Key Pair name for SSH access | (required) |
+| `KeyName` | EC2 Key Pair name for SSH access. Required unless `EnableSessionManager` is true, when it may be blank (no key pair on any server) | (required) |
 | `URLPortal` | DNS name for the portal | (required) |
 | `WebServerDeployment` | `single-instance` or `autoscaling-alb` - see [Web server deployment](#web-server-deployment) | single-instance |
 | `HostedZoneId` | `autoscaling-alb`: Route 53 zone containing `URLPortal`; the stack issues the ALB certificate and creates the web DNS records | (none) |
@@ -47,7 +47,8 @@ The large deployment creates:
 | `ElastiCacheNodeType` | ElastiCache node type, for each of the two Redis nodes | cache.t3.medium |
 | `AuroraDBMinCapacity` | Aurora Serverless min ACU | 0.5 |
 | `AuroraDBMaxCapacity` | Aurora Serverless max ACU | 8 |
-| `AllowedSshCidr` | **Required.** CIDR allowed to SSH to the instances: your admin IP as `x.x.x.x/32`, or your VPN range | (none) |
+| `AllowedSshCidr` | **Required** unless `EnableSessionManager` is true, when it may be blank (no SSH rule is created). CIDR allowed to SSH to the instances: your admin IP as `x.x.x.x/32`, or your VPN range | (none) |
+| `EnableSessionManager` | Reach the servers through AWS Systems Manager Session Manager. See [Session Manager access](#session-manager-access) | false |
 | `AllowedHttpCidr` | CIDR for HTTP/HTTPS access | 0.0.0.0/0 |
 | `AllowedSipCidr` | CIDR for SIP access | 0.0.0.0/0 |
 | `AllowedSmppCidr` | CIDR for SMPP access | 0.0.0.0/0 |
@@ -478,6 +479,33 @@ ssh -i /path/to/keypair.pem jambonz@<SipServerIP>
 # SBC RTP server
 ssh -i /path/to/keypair.pem jambonz@<RtpServerIP>
 ```
+
+## Session Manager access
+
+Set `EnableSessionManager=true` to reach the servers through AWS Systems Manager Session Manager,
+with or without SSH. It is off by default, and a stack with it off is built exactly as before.
+
+When it is on, the stack:
+
+- starts the SSM agent on every server at boot (the agent ships in the images, disabled);
+- attaches the AWS managed policy `AmazonSSMManagedInstanceCore` to every instance role;
+- lets you leave `KeyName` and `AllowedSshCidr` blank. Blank `KeyName` launches every server with no
+  key pair; blank `AllowedSshCidr` creates no SSH rule. Supply both if you also want SSH.
+
+```bash
+aws ssm start-session --target <instance-id>
+```
+
+What you provide in the account:
+
+- IAM permission for your operators to start sessions (`ssm:StartSession`), scoped to these servers.
+- Session logging to CloudWatch Logs or S3, if you want it: an account-level Session Manager preference.
+- A route from every server to the Systems Manager endpoints, through the internet or through VPC
+  interface endpoints for `ssm`, `ssmmessages` and `ec2messages`.
+- If you set `PermissionsBoundaryArn`, a boundary that allows the actions in `AmazonSSMManagedInstanceCore`.
+
+The agent is in jambonz AWS images built after it was added to the image build. On an older image the
+boot script logs a warning and carries on, and Session Manager does not work on that server.
 
 ## Ports
 
