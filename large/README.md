@@ -49,6 +49,9 @@ The large deployment creates:
 | `AuroraDBMaxCapacity` | Aurora Serverless max ACU | 8 |
 | `AllowedSshCidr` | **Required** unless `EnableSessionManager` is true, when it may be blank (no SSH rule is created). CIDR allowed to SSH to the instances: your admin IP as `x.x.x.x/32`, or your VPN range | (none) |
 | `EnableSessionManager` | Reach the servers through AWS Systems Manager Session Manager. See [Session Manager access](#session-manager-access) | false |
+| `PrivateSubnets` | Put every tier that does not face the internet in private subnets. See [Private subnets](#private-subnets) | false |
+| `PrivateSubnet1CIDR`, `PrivateSubnet2CIDR` | CIDRs of the private subnets, when the stack creates the VPC | 172.20.20.0/24, 172.20.21.0/24 |
+| `ExistingPrivateSubnetIds` | Two private subnet ids, when `PrivateSubnets` is true and `ExistingVpcId` is set | (blank) |
 | `AllowedHttpCidr` | CIDR for HTTP/HTTPS access | 0.0.0.0/0 |
 | `AllowedSipCidr` | CIDR for SIP access | 0.0.0.0/0 |
 | `AllowedSmppCidr` | CIDR for SMPP access | 0.0.0.0/0 |
@@ -506,6 +509,34 @@ What you provide in the account:
 
 The agent is in jambonz AWS images built after it was added to the image build. On an older image the
 boot script logs a warning and carries on, and Session Manager does not work on that server.
+
+## Private subnets
+
+By default every tier sits in the two public subnets and is protected by security groups. Set
+`PrivateSubnets=true` to move everything that does not face the internet into private subnets:
+
+| Tier | Subnets |
+|------|---------|
+| SBC SIP and SBC RTP servers | public (carriers must reach them) |
+| Web load balancer | public |
+| Web servers, feature servers, monitoring server, recording servers | private |
+| Aurora and Redis | private |
+
+Servers in the private subnets have no public address and no route in from the internet.
+
+- **It needs `WebServerDeployment=autoscaling-alb`.** A single web server is reached on its own Elastic IP.
+- **Choose it when you create the stack.** Switching it on an existing stack moves the database and
+  Redis to other subnets, which replaces them.
+- **When the stack creates the VPC** it also creates the two private subnets and a NAT gateway in each
+  availability zone. That uses two more Elastic IPs; they are listed in the `NatGatewayIPs` output, and
+  are the source addresses your webhooks and vendors will see. NAT gateways charge per GB, so a
+  deployment that streams call audio out of the feature servers should budget for it.
+- **In an existing VPC** (`ExistingVpcId`), set `ExistingPrivateSubnetIds` to two private subnets in the
+  same availability zones as `ExistingSubnetIds`, and provide their route out yourself. Every server
+  must reach AWS service endpoints at boot, and the feature servers must reach your webhooks and
+  speech vendors.
+- **Reaching the private servers.** They cannot be reached by SSH from outside the VPC. Use
+  `EnableSessionManager=true`, or hop through an SBC server.
 
 ## Ports
 
