@@ -59,7 +59,7 @@ The large deployment creates:
 | `VpcCidr` | CIDR range of the VPC. When using an existing VPC, set this to that VPC's CIDR | 172.20.0.0/16 |
 | `ExistingVpcId` | Optional. Blank creates a new VPC; set to a `vpc-...` id to deploy into a VPC you already have | (blank) |
 | `ExistingSubnetIds` | Optional. Required when `ExistingVpcId` is set: exactly two public subnet ids in different AZs, comma separated with no spaces | (blank) |
-| `MySQLUsername` | Database username | admin |
+| `MySQLUsername` | Database master (admin) username. Used only by the web servers at boot, to create and migrate the schema; the applications log in as `jambonz_app` (see [Database logins](#database-logins)) | admin |
 | `Cloudwatch` | Enable CloudWatch logging | true |
 | `CloudwatchLogRetention` | Days to retain CloudWatch logs (1–365). Enforced on the log groups: a shorter value deletes older events. SOC 2 typically expects ≥ 90 | 90 |
 | `EnableEBSEncryption` | Encrypt all EBS volumes | no |
@@ -116,14 +116,15 @@ The initial admin password is the same in both modes: the stack's unique ID, sho
 
 ## Secrets
 
-The stack generates every secret it needs: the database master password, the JWT and
+The stack generates every secret it needs: the two database passwords, the JWT and
 encryption secrets, and the credential the feature servers present to the recording servers.
 It keeps them in Secrets Manager and copies them into SSM Parameter Store as SecureString
 parameters:
 
 | Path | Read by |
 |---|---|
-| `/jambonz/<stack-name>/common` | every server |
+| `/jambonz/<stack-name>/common` | SIP, feature, web and recording servers |
+| `/jambonz/<stack-name>/web` | web servers (the database master password) |
 | `/jambonz/<stack-name>/fs` | feature servers |
 | `/jambonz/<stack-name>/recording` | recording servers |
 
@@ -134,6 +135,33 @@ The parameters are deleted with the stack.
 To change a value, update the parameter, then restart the processes that read it. **Never
 change `ENCRYPTION_SECRET` once the system holds data.** It encrypts the vendor credentials
 stored in the database, and changing it makes them unreadable.
+
+### Database logins
+
+The database has two logins, each with a generated password:
+
+| Login | Used by | Can do |
+|---|---|---|
+| `jambonz_app` | every jambonz application, on every tier | read and write rows in the `jambones` schema. It cannot change the schema, see any other schema, or manage users. |
+| the master user (`MySQLUsername`, default `admin`) | the web servers, at boot only | create and migrate the schema, and create `jambonz_app` |
+
+The `jambonz_app` password is `common/JAMBONES_MYSQL_PASSWORD`. The master password is
+`web/MYSQL_ADMIN_PASSWORD`, which only the web servers' role can read; no application is
+started with it. The RTP and monitoring servers can read neither.
+
+Each web server creates or updates `jambonz_app` when it boots, after it has seeded or
+migrated the schema, so on a new stack the other tiers log connection errors until the first
+web server has finished booting. To rotate the application password, update both
+`common/JAMBONES_MYSQL_PASSWORD` and `common/JAMBONES_MYSQL_WRITE_PASSWORD` (and
+`recording/MYSQL_PASSWORD`), replace a web server so that it applies the new password to the
+database, then restart the applications.
+
+**Updating a stack created from an earlier release.** Earlier releases ran every application
+as the master user. After the update, `common/JAMBONES_MYSQL_PASSWORD` holds the
+`jambonz_app` password, while servers launched before the update are still configured with
+the master username. They keep working on the connections and settings they already hold,
+but a process that restarts on one of them will fail to log in. Replace the web servers
+first (they create the login), then the other tiers, in one maintenance window.
 
 ## Deploying into an existing VPC
 
