@@ -1130,8 +1130,23 @@ Resources:
         - IpProtocol: tcp
           FromPort: 6379
           ToPort: 6379
-          CidrIp:  !Ref VpcCidr
-          Description: Allow traffic from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: Redis from the SIP servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: Redis from the RTP servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: Redis from the feature servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: Redis from the web servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1151,8 +1166,23 @@ Resources:
         - IpProtocol: tcp
           FromPort: 3306
           ToPort: 3306
-          CidrIp:  !Ref VpcCidr
-          Description: Allow HTTP traffic from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: MySQL from the SIP servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: MySQL from the feature servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: MySQL from the web servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref RecordingInstanceSecurityGroup
+          Description: MySQL from the recording servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1168,27 +1198,6 @@ Resources:
       GroupName: !Sub '${AWS::StackName}-feature-server-sg'
       GroupDescription: !Sub 'Security group for ${AWS::StackName} Feature Server'
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 3000
-          ToPort: 3009
-          CidrIp: !Ref VpcCidr
-          Description: Allow HTTP from sbc/api server
-        - IpProtocol: tcp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp: !Ref VpcCidr
-          Description: Allow sip from VPC
-        - IpProtocol: udp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp: !Ref VpcCidr
-          Description: Allow sip from VPC
-        - IpProtocol: udp
-          FromPort: 16000
-          ToPort: 32000
-          CidrIp: !Ref VpcCidr
-          Description: rtp
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1247,11 +1256,6 @@ Resources:
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
       SecurityGroupIngress:
         - IpProtocol: tcp
-          FromPort: 3000
-          ToPort: 3009
-          CidrIp: !Ref VpcCidr
-          Description: Allow HTTP from sbc/api server
-        - IpProtocol: tcp
           FromPort: 5060
           ToPort: 5061
           CidrIp:  !Ref AllowedSipCidr
@@ -1266,26 +1270,6 @@ Resources:
           ToPort: 8443
           CidrIp: !Ref AllowedSipCidr
           Description: sip over wss
-        - IpProtocol: tcp
-          FromPort: 9090
-          ToPort: 9090
-          CidrIp:  !Ref VpcCidr
-          Description: Allow access to prometheus scrape port from VPC
-        - IpProtocol: udp
-          FromPort: 22222
-          ToPort: 22223
-          CidrIp:  !Ref VpcCidr
-          Description: Allow rtpengine ng protocol from VPC
-        - IpProtocol: udp
-          FromPort: 22224
-          ToPort: 22233
-          CidrIp:  !Ref VpcCidr
-          Description: Allow dtmf events from rtpengine-sidecar in the VPC
-        - IpProtocol: tcp
-          FromPort: 8080
-          ToPort: 8080
-          CidrIp:  !Ref VpcCidr
-          Description: rtpengine ws protocol from VPC
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1307,26 +1291,6 @@ Resources:
           ToPort: 60000
           CidrIp:  !Ref AllowedRtpCidr
           Description: Allow RTP from everywhere
-        - IpProtocol: udp
-          FromPort: 40000
-          ToPort: 60000
-          CidrIp:   !Ref VpcCidr
-          Description: Allow RTP from VPC
-        - IpProtocol: udp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp:  !Ref VpcCidr
-          Description: Allow OPTIONS pings within VPC
-        - IpProtocol: udp
-          FromPort: 22222
-          ToPort: 22223
-          CidrIp:  !Ref VpcCidr
-          Description: Allow rtpengine ng protocol from VPC
-        - IpProtocol: tcp
-          FromPort: 8080
-          ToPort: 8080
-          CidrIp:  !Ref VpcCidr
-          Description: rtpengine ws protocol from VPC
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1346,43 +1310,58 @@ Resources:
         - IpProtocol: tcp
           FromPort: 3010
           ToPort: 3010
-          CidrIp: !Ref VpcCidr
-          Description: Allow grafana access from the web server nginx proxy (VPC only)
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: Grafana, proxied by nginx on the web servers
         - IpProtocol: tcp
           FromPort: 8086
           ToPort: 8086
-          CidrIp:  !Ref VpcCidr
-          Description: Allow influxdb access from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: InfluxDB from the SIP servers
         - IpProtocol: tcp
-          FromPort: 8088
-          ToPort: 8088
-          CidrIp:  !Ref VpcCidr
-          Description: Allow influxdb backup access from VPC
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: InfluxDB from the RTP servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: InfluxDB from the feature servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: InfluxDB from the web servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref RecordingInstanceSecurityGroup
+          Description: InfluxDB from the recording servers
         - IpProtocol: tcp
           FromPort: 9080
           ToPort: 9080
-          CidrIp: !Ref VpcCidr
-          Description: Allow access to homer webapp
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: SIP capture retrieval (pcap-server) from the web servers
         - IpProtocol: udp
           FromPort: 9060
           ToPort: 9060
-          CidrIp: !Ref VpcCidr
-          Description: Allow access to homer HEP
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: SIP capture (HEP) from the SIP servers
+        - IpProtocol: udp
+          FromPort: 9060
+          ToPort: 9060
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: SIP capture (HEP) from the RTP servers
         - IpProtocol: tcp
           FromPort: 16686
           ToPort: 16686
-          CidrIp: !Ref VpcCidr
-          Description: jaeger-query
-        - IpProtocol: tcp
-          FromPort: 14268
-          ToPort: 14269
-          CidrIp:  !Ref VpcCidr
-          Description: jaeger-collector (jaeger-thrift, health check)
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: jaeger-query from the web servers
         - IpProtocol: tcp
           FromPort: 4318
           ToPort: 4318
-          CidrIp: !Ref VpcCidr
-          Description: jaeger-collector OTLP/HTTP (feature-server traces)
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: jaeger-collector OTLP/HTTP (traces) from the feature servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1391,6 +1370,159 @@ Resources:
       Tags:
         - Key: Name
           Value: !Sub '${AWS::StackName}-monitoring-sg'
+
+  # Rules between the tiers. Each names the source tier's security group and the port, so a
+  # tier reaches only what it uses: the RTP servers, for one, have no path to the database.
+  # They are separate resources because the tier groups reference each other.
+  FeatureServerHttpFromWeb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3009
+      SourceSecurityGroupId: !Ref WebserverSecurityGroup
+      Description: createCall and other REST requests from the api-server
+
+  FeatureServerSipTcpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (tcp) from the SIP servers
+
+  FeatureServerSipUdpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (udp) from the SIP servers
+
+  FeatureServerRtpFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: udp
+      FromPort: 16000
+      ToPort: 32000
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: RTP from the RTP servers
+
+  SbcSipSipTcpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: SIP (tcp) from the feature servers
+
+  SbcSipSipUdpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: SIP (udp) and OPTIONS pings from the feature servers
+
+  SbcSipSipTcpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (tcp) between SIP servers (calls to a user registered on the other one)
+
+  SbcSipSipUdpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (udp) between SIP servers (calls to a user registered on the other one)
+
+  SbcSipOptionsFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: OPTIONS pings from the RTP servers
+
+  SbcSipDtmfFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 22224
+      ToPort: 22233
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: DTMF events from rtpengine-sidecar
+
+  SbcRtpNgFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 22222
+      ToPort: 22222
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: rtpengine ng protocol from the SIP servers
+
+  SbcRtpNgWsFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: rtpengine ng protocol over websocket from the SIP servers
+
+  SbcRtpOptionsFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: OPTIONS pings from the SIP servers
+
+  SbcRtpRtpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 40000
+      ToPort: 60000
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: RTP from the feature servers
+
+  SbcRtpRtpFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 40000
+      ToPort: 60000
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: RTP between RTP servers (media released from the feature server)
 
 ###########################################
 #
