@@ -173,46 +173,53 @@ parameter set are not affected.
   still looks correct — calls connect with no audio and there is nothing in the stack events
   to point at.
 - **`VpcCidr` must match the existing VPC's CIDR.** CloudFormation cannot look up the CIDR
-  of an existing VPC, so you have to tell it, and nothing verifies your answer. It does two
-  jobs: it drives the security group rules that let jambonz components reach each other, and
-  it is passed to the feature servers as `JAMBONES_NETWORK_CIDR`, which is how jambonz tells
+  of an existing VPC, so you have to tell it, and nothing verifies your answer. It is passed
+  to the SBC and feature servers as `JAMBONES_NETWORK_CIDR`, which is how jambonz tells
   internal traffic from external. Get it wrong — for instance by leaving the default while
-  your VPC is `10.42.0.0/16` — and the database, cache and inter-component ports are closed
-  to the very instances that need them while SIP is misclassified. Nothing fails at deploy
-  time; the stack reaches `CREATE_COMPLETE` and calls die with no obvious cause.
+  your VPC is `10.42.0.0/16` — and SIP between the tiers is misclassified. Nothing fails at
+  deploy time; the stack reaches `CREATE_COMPLETE` and calls die with no obvious cause. It
+  no longer drives any security group rule (see below).
 - **DNS resolution and DNS hostnames should be enabled** on the VPC. The stack enables both
   on the VPC it creates, and the database and cache endpoints are resolved by name. Note
   that `enableDnsHostnames` is **off** by default for a VPC you created yourself, so check
   rather than assume.
 - The subnets must be in the region the template was generated for.
 
-### Security: what `VpcCidr` opens up in a shared VPC
+### Security: which tier can reach which
 
-Read this before deploying into a VPC that hosts anything else. jambonz components reach
-each other through security group rules written against `VpcCidr`, not against each other's
-security groups. When the stack created its own VPC that CIDR meant "jambonz only". In an
-existing VPC the same rules mean **every workload in that VPC** — 20 rules in total:
+No rule between jambonz components is written against the VPC's address range. Each one
+names the security group of the tier that makes the connection, and the port. Another
+workload in the same VPC, or a jambonz tier that has no business with a service, has no
+path to it.
 
-| Port(s) | Service | Note |
-|---------|---------|------|
-| 3306 | Aurora MySQL | CDRs, account API keys, SIP credentials. `PubliclyAccessible: false` is the only other control. |
-| 6379 | ElastiCache Redis | live call state. No equivalent fallback. |
-| 8086, 8088 | InfluxDB + backup port | **typically unauthenticated** — call metrics |
-| 9080, 9060/udp | Homer webapp + HEP | full SIP capture, i.e. call metadata |
-| 4000 | Grafana | dashboards |
-| 16686, 14268-14269 | Jaeger query + collector | traces |
-| 3000-3009 | internal HTTP between api/sbc/feature servers | |
-| 5060/udp, 5060/tcp | SIP between components | |
-| 8080, 9090, 22222-22223/udp, 22224-22233/udp | rtpengine ng/ws, Prometheus scrape, DTMF events | |
-| 16000-32000/udp, 40000-60000/udp | RTP media | |
+| Service | Port(s) | Reachable from |
+|---------|---------|----------------|
+| Aurora MySQL | 3306 | SBC, feature, web/monitoring and recording servers |
+| ElastiCache Redis | 6379 | SBC, feature and web/monitoring servers |
+| InfluxDB (web/monitoring server) | 8086 | SBC, feature and recording servers |
+| SIP capture, HEP (web/monitoring server) | 9060/udp | SBC servers |
+| jaeger-collector OTLP (web/monitoring server) | 4318 | feature servers |
+| API server (web/monitoring server) | 3000 | feature servers |
+| Feature server HTTP | 3000-3009 | web/monitoring server |
+| Feature server SIP | 5060 tcp and udp | SBC servers |
+| Feature server RTP | 16000-32000/udp | SBC servers |
+| SBC SIP, from inside | 5060 tcp and udp | feature servers and the other SBC servers |
+| SBC DTMF events | 22224-22233/udp | the other SBC servers |
+| SBC media, from inside | 40000-60000/udp | feature servers and the other SBC servers |
 
-Any EC2 instance, VPC-attached Lambda or container anywhere in that VPC can reach all of it.
-InfluxDB and Homer are the ones worth pausing on: they are usually unauthenticated and they
-hold call metadata.
+InfluxDB and the SIP capture store have no login in this release, so these rules are what
+limits access to them. Grafana, SIP capture retrieval and jaeger-query are used only by
+nginx and the API server on the web/monitoring server itself, so nothing else can reach
+them.
 
-If that is not acceptable, deploy into a VPC dedicated to jambonz (or its own account), or
-convert these rules to `SourceSecurityGroupId` — the templates already use that form in a
-few places, and doing so would remove the dependence on `VpcCidr` entirely.
+Rules that earlier releases opened to the whole VPC and that no jambonz component uses from
+another server are gone: 3000-3009, 8080, 9090 and 22222-22223/udp on the SBC servers (each
+SBC talks to its own rtpengine over loopback), and 3000, 4000, 8088, 9080, 16686 and
+14268-14269 on the web/monitoring server. If you run something of your own in the VPC that
+connects to one of these services (a database client on a bastion, a Prometheus server that
+scrapes drachtio on 9090, an application that calls the API on port 3000 and not through
+nginx on 80/443), add a rule for it to the relevant security group after the stack is
+created or updated.
 
 ### What the stack does and does not touch
 
