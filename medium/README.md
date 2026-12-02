@@ -43,7 +43,7 @@ The medium deployment creates:
 | `VpcCidr` | CIDR range of the VPC. When using an existing VPC, set this to that VPC's CIDR | 172.20.0.0/16 |
 | `ExistingVpcId` | Optional. Blank creates a new VPC; set to a `vpc-...` id to deploy into a VPC you already have | (blank) |
 | `ExistingSubnetIds` | Optional. Required when `ExistingVpcId` is set: exactly two public subnet ids in different AZs, comma separated with no spaces | (blank) |
-| `MySQLUsername` | Database username | admin |
+| `MySQLUsername` | Database master (admin) username. Only the web/monitoring server uses it, at first boot, to create the schema. The applications log in as `jambonz_app` (see [Database logins](#database-logins)) | admin |
 | `Cloudwatch` | Enable CloudWatch logging | true |
 | `CloudwatchLogRetention` | Days to retain CloudWatch logs (1–365). Enforced on the log groups: a shorter value deletes older events. SOC 2 typically expects ≥ 90 | 90 |
 | `KrispApiKey` | Optional Krisp API key for noise isolation and turn-taking (contact support@jambonz.org for info) | (none) |
@@ -66,7 +66,7 @@ The medium deployment creates:
 
 ## Secrets
 
-The stack generates every secret it needs: the database master password, the JWT and
+The stack generates every secret it needs: the two database passwords, the JWT and
 encryption secrets, and the credential the feature servers present to the recording servers.
 It keeps them in Secrets Manager and copies them into SSM Parameter Store as SecureString
 parameters:
@@ -74,6 +74,7 @@ parameters:
 | Path | Read by |
 |---|---|
 | `/jambonz/<stack-name>/common` | every server |
+| `/jambonz/<stack-name>/web` | web/monitoring server (the database master password) |
 | `/jambonz/<stack-name>/fs` | feature servers |
 | `/jambonz/<stack-name>/recording` | recording servers |
 
@@ -84,6 +85,56 @@ The parameters are deleted with the stack.
 To change a value, update the parameter, then restart the processes that read it. **Never
 change `ENCRYPTION_SECRET` once the system holds data.** It encrypts the vendor credentials
 stored in the database, and changing it makes them unreadable.
+
+### Database logins
+
+The database has two logins, each with a generated password:
+
+| Login | Used by | Can do |
+|---|---|---|
+| `jambonz_app` | every jambonz application, on every tier | read and write rows in the `jambones` schema. It cannot change the schema, see any other schema, or manage users. |
+| the master user (`MySQLUsername`, default `admin`) | the web/monitoring server, at first boot only | create and migrate the schema, and create `jambonz_app` |
+
+The `jambonz_app` password is `common/JAMBONES_MYSQL_PASSWORD`. The master password is
+`web/MYSQL_ADMIN_PASSWORD`, which only the web/monitoring server's role can read; no
+application is started with it.
+
+The web/monitoring server creates `jambonz_app` when it first boots, after it has seeded the
+schema, so on a new stack the other tiers log connection errors until it has finished
+booting.
+
+**Updating a stack created from an earlier release needs a manual step.** Earlier releases
+ran every application as the master user. The web/monitoring server is a single instance,
+and its boot script does not run again when the stack is updated, so the update does not
+create `jambonz_app` by itself. After the update, `common/JAMBONES_MYSQL_PASSWORD` holds the
+`jambonz_app` password while every running server is still configured with the master
+username, so any process that restarts fails to log in. In one maintenance window, right
+after the stack update:
+
+1. On the web/monitoring server, create the login as the master user. This reads both
+   passwords from Parameter Store and keeps them off the command line:
+
+   ```bash
+   REGION=<region>; STACK=<stack-name>; DBHOST=<Aurora writer endpoint>
+   export MYSQL_PWD=$(aws ssm get-parameter --region $REGION --with-decryption \
+     --name /jambonz/$STACK/web/MYSQL_ADMIN_PASSWORD --query Parameter.Value --output text)
+   APP=$(aws ssm get-parameter --region $REGION --with-decryption \
+     --name /jambonz/$STACK/common/JAMBONES_MYSQL_PASSWORD --query Parameter.Value --output text)
+   mysql -h $DBHOST -u admin << EOF      # admin, or your MySQLUsername
+   CREATE USER IF NOT EXISTS 'jambonz_app'@'%' IDENTIFIED BY '$APP';
+   ALTER USER 'jambonz_app'@'%' IDENTIFIED BY '$APP';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON jambones.* TO 'jambonz_app'@'%';
+   EOF
+   unset MYSQL_PWD APP
+   ```
+2. On the same server, change `JAMBONES_MYSQL_USER` to `jambonz_app` in
+   `~/apps/ecosystem.config.js`, then `pm2 restart all --update-env`.
+3. Replace the SBC, feature and recording servers (an instance refresh of each auto scaling
+   group), so that they boot with the new login.
+
+To rotate the application password later, update `common/JAMBONES_MYSQL_PASSWORD`,
+`common/JAMBONES_MYSQL_WRITE_PASSWORD` and `recording/MYSQL_PASSWORD`, run step 1 again, then
+restart the applications.
 
 ## Deploying into an existing VPC
 
