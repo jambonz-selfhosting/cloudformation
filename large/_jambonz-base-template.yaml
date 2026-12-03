@@ -1726,7 +1726,11 @@ Resources:
 
   RecordingAutoScalingGroup:
     Type: AWS::AutoScaling::AutoScalingGroup
-    DependsOn: SsmSecrets
+    # DatabaseInstance: the launch template only references the cluster, which
+    # exists minutes before its instance accepts connections
+    DependsOn:
+      - DatabaseInstance
+      - SsmSecrets
     Properties:
       AutoScalingGroupName: !Sub "${AWS::StackName}-recording-asg"
       VPCZoneIdentifier: 
