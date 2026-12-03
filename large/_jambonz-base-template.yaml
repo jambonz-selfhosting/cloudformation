@@ -27,6 +27,10 @@ Metadata:
           - URLPortal
           - AllowedSshCidr
       - Label:
+          default: "Operator access - SSH by default; Session Manager is opt-in"
+        Parameters:
+          - EnableSessionManager
+      - Label:
           default: "Web tier - single instance by default; set these to put it behind a load balancer"
         Parameters:
           - WebServerDeployment
@@ -64,6 +68,10 @@ Metadata:
           - ExistingSubnetIds
           - PublicSubnet1CIDR
           - PublicSubnet2CIDR
+          - PrivateSubnets
+          - PrivateSubnet1CIDR
+          - PrivateSubnet2CIDR
+          - ExistingPrivateSubnetIds
           - AllowedHttpCidr
           - AllowedSipCidr
           - AllowedRtpCidr
@@ -104,11 +112,13 @@ Metadata:
           - MtlsVerifyServerName
     ParameterLabels:
       KeyName:
-        default: "REQUIRED - EC2 key pair for SSH access"
+        default: "REQUIRED (unless EnableSessionManager is true) - EC2 key pair for SSH access"
+      EnableSessionManager:
+        default: "Reach the servers through AWS Systems Manager Session Manager?"
       URLPortal:
         default: "REQUIRED - DNS name you will point at the web server"
       AllowedSshCidr:
-        default: "REQUIRED - SSH source CIDR (your IP /32 or VPN range)"
+        default: "REQUIRED (unless EnableSessionManager is true) - SSH source CIDR (your IP /32 or VPN range)"
       ApibanKey:
         default: "optional - apiban.org API key (SIP blocklist)"
       KrispApiKey:
@@ -125,6 +135,10 @@ Metadata:
         default: "optional - deploy into this existing VPC (blank creates one)"
       ExistingSubnetIds:
         default: "optional - two public subnets in that VPC, comma separated"
+      PrivateSubnets:
+        default: "Put everything except SIP, RTP and the web load balancer in private subnets?"
+      ExistingPrivateSubnetIds:
+        default: "optional - two private subnets in that VPC (PrivateSubnets with an existing VPC)"
       EnableTLS:
         default: "Get a Let's Encrypt certificate for SIP TLS and WSS?"
       SipDomain:
@@ -166,9 +180,19 @@ Parameters:
       - false
     Default: true
   
+  # A plain String, not AWS::EC2::KeyPair::KeyName: that type cannot be left blank,
+  # and with EnableSessionManager=true a deployment may run with no key pair at all.
   KeyName:
-    Description: "The keypair that you will use to access the EC2 instances via ssh"
-    Type: "AWS::EC2::KeyPair::KeyName"
+    Description: "Name of the EC2 key pair used to SSH to the instances. REQUIRED unless EnableSessionManager is true, when it may be left blank to launch every server without a key pair."
+    Type: String
+    Default: ""
+  EnableSessionManager:
+    Description: "Set true to reach the servers through AWS Systems Manager Session Manager: starts the SSM agent on every server and attaches the AmazonSSMManagedInstanceCore policy to every instance role. KeyName and AllowedSshCidr may then be left blank, which leaves no key pair and no SSH rule. Needs jambonz images that include the SSM agent, and a route from every server to the Systems Manager endpoints. Default false: access is by SSH, as before."
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
 
   InstanceTypeSbcSip:
     Description: "EC2 instance type for SBC SIP server. Leave BLANK for an architecture- and region-optimized default (amd64: c5n.xlarge, or c5.xlarge/t3.xlarge where c5n is unavailable; arm64: c7g.xlarge, falling back to t4g.xlarge or c6g.xlarge where c7g is unavailable). If specified, must match the selected Architecture."
@@ -256,10 +280,11 @@ Parameters:
       - 64
       - 128
   AllowedSshCidr:
-    Description: "REQUIRED - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet."
+    Description: "REQUIRED unless EnableSessionManager is true - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet. With EnableSessionManager true it may be left blank, and no SSH rule is created."
     Type: String
-    AllowedPattern: \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}
-    ConstraintDescription: must be a valid network CIDR
+    Default: ""
+    AllowedPattern: ^$|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}$
+    ConstraintDescription: must be a valid network CIDR, or blank when EnableSessionManager is true
   AllowedHttpCidr:
     Description: Please set CIDR to x.x.x.x/32 to allow one specific IP address http(s) access, 0.0.0.0/0 to allow all IP addresses access, or another CIDR range.
     Type: String
@@ -279,7 +304,7 @@ Parameters:
     AllowedPattern: \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}
     Default: 0.0.0.0/0
   VpcCidr:
-    Description: "The CIDR block of the VPC. When creating a new VPC (ExistingVpcId left blank) this is the CIDR that gets created. When deploying into an existing VPC, set this to that VPC's own CIDR - it is used in security group rules that allow internal traffic between jambonz components."
+    Description: "The CIDR block of the VPC. When creating a new VPC (ExistingVpcId left blank) this is the CIDR that gets created. When deploying into an existing VPC, set this to that VPC's own CIDR - it tells jambonz which traffic is internal to the cluster. No security group rule uses it."
     Type: "String"
     Default: '172.20.0.0/16'
     AllowedPattern: \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\/\d{1,2}
@@ -304,8 +329,29 @@ Parameters:
     Description: "Please enter the IP range (CIDR notation) for the public subnet in the second Availability Zone. Ignored when ExistingVpcId is set."
     Type: "String"
     Default: '172.20.11.0/24'
+  PrivateSubnets:
+    Description: "Set true to put every tier that does not face the internet in private subnets: feature servers, web servers, the monitoring server, recording servers, the database and Redis. Only the SIP and RTP servers and the web load balancer stay in the public subnets. Needs WebServerDeployment=autoscaling-alb. Choose this when you CREATE the stack: switching it on an existing stack moves the database and Redis to other subnets, which replaces them. Default false: every tier in the public subnets, as before."
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
+  PrivateSubnet1CIDR:
+    Description: "IP range (CIDR notation) for the private subnet in the first Availability Zone. Used only when PrivateSubnets is true and this stack creates the VPC."
+    Type: "String"
+    Default: '172.20.20.0/24'
+  PrivateSubnet2CIDR:
+    Description: "IP range (CIDR notation) for the private subnet in the second Availability Zone. Used only when PrivateSubnets is true and this stack creates the VPC."
+    Type: "String"
+    Default: '172.20.21.0/24'
+  ExistingPrivateSubnetIds:
+    Description: "Required only when PrivateSubnets is true AND ExistingVpcId is set: exactly TWO PRIVATE subnet ids in that VPC, comma separated with no spaces, in the same two availability zones and the same order as ExistingSubnetIds. You provide their route out (a NAT gateway, or a firewall) - the servers must reach AWS service endpoints at boot, and the feature servers must reach your application webhooks and speech vendors."
+    Type: String
+    Default: ""
+    AllowedPattern: ^$|^subnet-[0-9a-f]{8,17},subnet-[0-9a-f]{8,17}$
+    ConstraintDescription: must be blank, or exactly two comma-separated subnet ids with no spaces (subnet-0aaa...,subnet-0bbb...)
   MySQLUsername:
-    Description: 'the database username'
+    Description: 'the database master (admin) username. Only the web servers use it, at boot, to create and migrate the schema. The jambonz applications log in as jambonz_app, which the stack creates with read and write access to the jambones schema only.'
     Type: String
     Default: 'admin'
   URLPortal:
@@ -478,6 +524,15 @@ Parameters:
       - "false"
 
 Rules:
+  # SSH stays the only way in unless Session Manager is switched on, so its two
+  # parameters stay required in that case (they were required by type before)
+  SshAccessRequiredWithoutSessionManager:
+    RuleCondition: !Equals [!Ref EnableSessionManager, "false"]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref KeyName, ""]]
+        AssertDescription: "KeyName is required unless EnableSessionManager is true: without either there is no way to reach the servers."
+      - Assert: !Not [!Equals [!Ref AllowedSshCidr, ""]]
+        AssertDescription: "AllowedSshCidr is required unless EnableSessionManager is true: without either there is no way to reach the servers."
   WebCertificateRequiredForAutoscaling:
     RuleCondition: !Equals [!Ref WebServerDeployment, autoscaling-alb]
     Assertions:
@@ -507,6 +562,26 @@ Rules:
           Fn::Not:
             - Fn::Equals: [{Ref: ExistingSubnetIds}, ""]
         AssertDescription: "ExistingSubnetIds is required when ExistingVpcId is set: exactly two public subnet ids in that VPC, in different availability zones."
+  # private subnets: a single web server is reached on its own Elastic IP, so it cannot be private
+  PrivateSubnetsRequireWebAsg:
+    RuleCondition: !Equals [!Ref PrivateSubnets, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref WebServerDeployment, autoscaling-alb]
+        AssertDescription: "PrivateSubnets needs WebServerDeployment=autoscaling-alb: the web servers sit in private subnets behind the load balancer. A single web server is reached on its own Elastic IP and has to be public."
+  PrivateSubnetsInExistingVpcRequireIds:
+    RuleCondition: !And
+      - !Equals [!Ref PrivateSubnets, "true"]
+      - !Not [!Equals [!Ref ExistingVpcId, ""]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref ExistingPrivateSubnetIds, ""]]
+        AssertDescription: "ExistingPrivateSubnetIds is required when PrivateSubnets is true and ExistingVpcId is set: two private subnet ids in that VPC, in the same two availability zones as ExistingSubnetIds."
+  ExistingPrivateSubnetIdsOnlyWithExistingVpc:
+    RuleCondition: !Not [!Equals [!Ref ExistingPrivateSubnetIds, ""]]
+    Assertions:
+      - Assert: !And
+          - !Equals [!Ref PrivateSubnets, "true"]
+          - !Not [!Equals [!Ref ExistingVpcId, ""]]
+        AssertDescription: "ExistingPrivateSubnetIds is used only when PrivateSubnets is true and ExistingVpcId is set. Leave it blank otherwise; it would be silently ignored."
   # rejected before any resource is created, not in the SBC boot log
   TlsRequiresDomainEmailAndZone:
     RuleCondition:
@@ -552,6 +627,9 @@ Conditions:
   ShouldEnableCloudWatch: !Equals [!Ref Cloudwatch, "true"]
   EnableEBSEncryptionCondition: !Equals [!Ref EnableEBSEncryption, "true"]
   HasPermissionsBoundary: !Not [!Equals [!Ref PermissionsBoundaryArn, ""]]
+  UseSessionManager: !Equals [!Ref EnableSessionManager, "true"]
+  HasKeyName: !Not [!Equals [!Ref KeyName, ""]]
+  HasSshCidr: !Not [!Equals [!Ref AllowedSshCidr, ""]]
 
   # Instance type conditions - use regional defaults when parameter is blank
   UseDefaultSbcSipInstanceType: !Equals [!Ref InstanceTypeSbcSip, ""]
@@ -563,6 +641,9 @@ Conditions:
 
   # Networking - create a new VPC unless the user pointed us at an existing one
   CreateVpc: !Equals [!Ref ExistingVpcId, ""]
+  # Private subnets for the tiers that do not face the internet; created here only with the VPC
+  UsePrivateSubnets: !Equals [!Ref PrivateSubnets, "true"]
+  CreatePrivateSubnets: !And [!Condition CreateVpc, !Condition UsePrivateSubnets]
 
 Resources:
   EncryptionSecret:
@@ -609,6 +690,16 @@ Resources:
         ExcludePunctuation: true
         IncludeSpace: false
 
+  DbAppPasswordSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${AWS::StackName}-db-app-password"
+      Description: "Password of jambonz_app, the non-admin database login the jambonz applications use. Generated by the stack. Letters and digits only, so it is safe in every place it is used."
+      GenerateSecretString:
+        PasswordLength: 32
+        ExcludePunctuation: true
+        IncludeSpace: false
+
   ###########################################
   #
   #  Secrets in SSM Parameter Store
@@ -618,6 +709,7 @@ Resources:
   # secrets above into SecureString parameters under /jambonz/<stack>/, one path
   # per tier as on jambonz.cloud:
   #   common     every tier
+  #   web        web servers (the database master password, to seed and migrate the schema)
   #   fs         feature servers
   #   recording  recording servers
   # At boot each tier runs /opt/jambonz/apply-ssm-secrets.sh (in the image),
@@ -654,6 +746,7 @@ Resources:
                   - !Ref JwtSecret
                   - !Ref RecordingAuthSecret
                   - !Ref DbPasswordSecret
+                  - !Ref DbAppPasswordSecret
               - Effect: Allow
                 Action:
                   - 'ssm:PutParameter'
@@ -720,6 +813,9 @@ Resources:
   # (recording server) are the two halves of one credential, so they share a source.
   # recording/MYSQL_PASSWORD duplicates the common DB password because
   # upload-recordings before 1.9.2 reads only that name.
+  # The database passwords every tier reads are those of jambonz_app, the non-admin
+  # application login. The master password is published only under web/, which only
+  # the web servers' role can read.
   SsmSecrets:
     Type: Custom::JambonzSsmSecrets
     Properties:
@@ -733,15 +829,17 @@ Resources:
         - Name: common/ENCRYPTION_SECRET
           SecretArn: !Ref EncryptionSecret
         - Name: common/JAMBONES_MYSQL_PASSWORD
-          SecretArn: !Ref DbPasswordSecret
+          SecretArn: !Ref DbAppPasswordSecret
         - Name: common/JAMBONES_MYSQL_WRITE_PASSWORD
+          SecretArn: !Ref DbAppPasswordSecret
+        - Name: web/MYSQL_ADMIN_PASSWORD
           SecretArn: !Ref DbPasswordSecret
         - Name: fs/JAMBONZ_RECORD_WS_PASSWORD
           SecretArn: !Ref RecordingAuthSecret
         - Name: recording/BASIC_AUTH_PASSWORD
           SecretArn: !Ref RecordingAuthSecret
         - Name: recording/MYSQL_PASSWORD
-          SecretArn: !Ref DbPasswordSecret
+          SecretArn: !Ref DbAppPasswordSecret
 
   # The CloudWatch agent on every instance: metrics, log shipping, and the retention it
   # applies at boot (CloudwatchLogRetention). Attached to each tier's role below.
@@ -783,6 +881,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -912,6 +1011,111 @@ Resources:
       SubnetId: !Ref "PublicSubnet2"
       RouteTableId: !Ref "PublicRouteTable2"
 
+  # --- Private subnets (PrivateSubnets=true, and this stack creates the VPC)
+  # One private subnet per availability zone, for every tier that does not face the
+  # internet. Each leaves through a NAT gateway in the public subnet of its own zone,
+  # so losing a zone does not cut the other zone's way out.
+  PrivateSubnet1:
+    Type: "AWS::EC2::Subnet"
+    Condition: CreatePrivateSubnets
+    Properties:
+      VpcId: !Ref "VPC"
+      CidrBlock: !Ref "PrivateSubnet1CIDR"
+      AvailabilityZone: !Select [ '0', !GetAZs ]
+      MapPublicIpOnLaunch: false
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-${PrivateSubnet1CIDR}-PrivateSubnet1"
+  PrivateSubnet2:
+    Type: "AWS::EC2::Subnet"
+    Condition: CreatePrivateSubnets
+    Properties:
+      VpcId: !Ref "VPC"
+      CidrBlock: !Ref "PrivateSubnet2CIDR"
+      AvailabilityZone: !Select [ '1', !GetAZs ]
+      MapPublicIpOnLaunch: false
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-${PrivateSubnet2CIDR}-PrivateSubnet2"
+  NatEIP1:
+    Type: AWS::EC2::EIP
+    Condition: CreatePrivateSubnets
+    DependsOn: "GatewayToInternet"
+    Properties:
+      Domain: vpc
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-nat-1"
+  NatEIP2:
+    Type: AWS::EC2::EIP
+    Condition: CreatePrivateSubnets
+    DependsOn: "GatewayToInternet"
+    Properties:
+      Domain: vpc
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-nat-2"
+  NatGateway1:
+    Type: AWS::EC2::NatGateway
+    Condition: CreatePrivateSubnets
+    Properties:
+      AllocationId: !GetAtt NatEIP1.AllocationId
+      SubnetId: !Ref "PublicSubnet1"
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-nat-1"
+  NatGateway2:
+    Type: AWS::EC2::NatGateway
+    Condition: CreatePrivateSubnets
+    Properties:
+      AllocationId: !GetAtt NatEIP2.AllocationId
+      SubnetId: !Ref "PublicSubnet2"
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-nat-2"
+  PrivateRouteTable1:
+    Type: "AWS::EC2::RouteTable"
+    Condition: CreatePrivateSubnets
+    Properties:
+      VpcId: !Ref "VPC"
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-PrivateRoute1"
+  PrivateRouteTable2:
+    Type: "AWS::EC2::RouteTable"
+    Condition: CreatePrivateSubnets
+    Properties:
+      VpcId: !Ref "VPC"
+      Tags:
+      - Key: "Name"
+        Value: !Sub "${AWS::StackName}-PrivateRoute2"
+  PrivateRouteNat1:
+    Type: "AWS::EC2::Route"
+    Condition: CreatePrivateSubnets
+    Properties:
+      RouteTableId: !Ref "PrivateRouteTable1"
+      DestinationCidrBlock: "0.0.0.0/0"
+      NatGatewayId: !Ref "NatGateway1"
+  PrivateRouteNat2:
+    Type: "AWS::EC2::Route"
+    Condition: CreatePrivateSubnets
+    Properties:
+      RouteTableId: !Ref "PrivateRouteTable2"
+      DestinationCidrBlock: "0.0.0.0/0"
+      NatGatewayId: !Ref "NatGateway2"
+  PrivateSubnet1RouteTableAssociation:
+    Type: "AWS::EC2::SubnetRouteTableAssociation"
+    Condition: CreatePrivateSubnets
+    Properties:
+      SubnetId: !Ref "PrivateSubnet1"
+      RouteTableId: !Ref "PrivateRouteTable1"
+  PrivateSubnet2RouteTableAssociation:
+    Type: "AWS::EC2::SubnetRouteTableAssociation"
+    Condition: CreatePrivateSubnets
+    Properties:
+      SubnetId: !Ref "PrivateSubnet2"
+      RouteTableId: !Ref "PrivateRouteTable2"
+
 
 ###########################################
 #
@@ -924,12 +1128,14 @@ Resources:
       GroupName: !Sub '${AWS::StackName}-jambonz-ssh-sg'
       GroupDescription: !Sub 'Security group for ssh to ${AWS::StackName} jambonz cluster'
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: !Ref AllowedSshCidr
-          Description: Allow SSH access
+      SecurityGroupIngress: !If
+        - HasSshCidr
+        - - IpProtocol: tcp
+            FromPort: 22
+            ToPort: 22
+            CidrIp: !Ref AllowedSshCidr
+            Description: Allow SSH access
+        - !Ref AWS::NoValue
 
   RedisSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -941,8 +1147,23 @@ Resources:
         - IpProtocol: tcp
           FromPort: 6379
           ToPort: 6379
-          CidrIp:  !Ref VpcCidr
-          Description: Allow traffic from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: Redis from the SIP servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: Redis from the RTP servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: Redis from the feature servers
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: Redis from the web servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -962,8 +1183,23 @@ Resources:
         - IpProtocol: tcp
           FromPort: 3306
           ToPort: 3306
-          CidrIp:  !Ref VpcCidr
-          Description: Allow HTTP traffic from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: MySQL from the SIP servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: MySQL from the feature servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: MySQL from the web servers
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref RecordingInstanceSecurityGroup
+          Description: MySQL from the recording servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -979,27 +1215,6 @@ Resources:
       GroupName: !Sub '${AWS::StackName}-feature-server-sg'
       GroupDescription: !Sub 'Security group for ${AWS::StackName} Feature Server'
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 3000
-          ToPort: 3009
-          CidrIp: !Ref VpcCidr
-          Description: Allow HTTP from sbc/api server
-        - IpProtocol: tcp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp: !Ref VpcCidr
-          Description: Allow sip from VPC
-        - IpProtocol: udp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp: !Ref VpcCidr
-          Description: Allow sip from VPC
-        - IpProtocol: udp
-          FromPort: 16000
-          ToPort: 32000
-          CidrIp: !Ref VpcCidr
-          Description: rtp
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1058,11 +1273,6 @@ Resources:
       VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
       SecurityGroupIngress:
         - IpProtocol: tcp
-          FromPort: 3000
-          ToPort: 3009
-          CidrIp: !Ref VpcCidr
-          Description: Allow HTTP from sbc/api server
-        - IpProtocol: tcp
           FromPort: 5060
           ToPort: 5061
           CidrIp:  !Ref AllowedSipCidr
@@ -1077,26 +1287,6 @@ Resources:
           ToPort: 8443
           CidrIp: !Ref AllowedSipCidr
           Description: sip over wss
-        - IpProtocol: tcp
-          FromPort: 9090
-          ToPort: 9090
-          CidrIp:  !Ref VpcCidr
-          Description: Allow access to prometheus scrape port from VPC
-        - IpProtocol: udp
-          FromPort: 22222
-          ToPort: 22223
-          CidrIp:  !Ref VpcCidr
-          Description: Allow rtpengine ng protocol from VPC
-        - IpProtocol: udp
-          FromPort: 22224
-          ToPort: 22233
-          CidrIp:  !Ref VpcCidr
-          Description: Allow dtmf events from rtpengine-sidecar in the VPC
-        - IpProtocol: tcp
-          FromPort: 8080
-          ToPort: 8080
-          CidrIp:  !Ref VpcCidr
-          Description: rtpengine ws protocol from VPC
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1118,26 +1308,6 @@ Resources:
           ToPort: 60000
           CidrIp:  !Ref AllowedRtpCidr
           Description: Allow RTP from everywhere
-        - IpProtocol: udp
-          FromPort: 40000
-          ToPort: 60000
-          CidrIp:   !Ref VpcCidr
-          Description: Allow RTP from VPC
-        - IpProtocol: udp
-          FromPort: 5060
-          ToPort: 5060
-          CidrIp:  !Ref VpcCidr
-          Description: Allow OPTIONS pings within VPC
-        - IpProtocol: udp
-          FromPort: 22222
-          ToPort: 22223
-          CidrIp:  !Ref VpcCidr
-          Description: Allow rtpengine ng protocol from VPC
-        - IpProtocol: tcp
-          FromPort: 8080
-          ToPort: 8080
-          CidrIp:  !Ref VpcCidr
-          Description: rtpengine ws protocol from VPC
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1157,43 +1327,58 @@ Resources:
         - IpProtocol: tcp
           FromPort: 3010
           ToPort: 3010
-          CidrIp: !Ref VpcCidr
-          Description: Allow grafana access from the web server nginx proxy (VPC only)
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: Grafana, proxied by nginx on the web servers
         - IpProtocol: tcp
           FromPort: 8086
           ToPort: 8086
-          CidrIp:  !Ref VpcCidr
-          Description: Allow influxdb access from VPC
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: InfluxDB from the SIP servers
         - IpProtocol: tcp
-          FromPort: 8088
-          ToPort: 8088
-          CidrIp:  !Ref VpcCidr
-          Description: Allow influxdb backup access from VPC
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: InfluxDB from the RTP servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: InfluxDB from the feature servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: InfluxDB from the web servers
+        - IpProtocol: tcp
+          FromPort: 8086
+          ToPort: 8086
+          SourceSecurityGroupId: !Ref RecordingInstanceSecurityGroup
+          Description: InfluxDB from the recording servers
         - IpProtocol: tcp
           FromPort: 9080
           ToPort: 9080
-          CidrIp: !Ref VpcCidr
-          Description: Allow access to homer webapp
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: SIP capture retrieval (pcap-server) from the web servers
         - IpProtocol: udp
           FromPort: 9060
           ToPort: 9060
-          CidrIp: !Ref VpcCidr
-          Description: Allow access to homer HEP
+          SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+          Description: SIP capture (HEP) from the SIP servers
+        - IpProtocol: udp
+          FromPort: 9060
+          ToPort: 9060
+          SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+          Description: SIP capture (HEP) from the RTP servers
         - IpProtocol: tcp
           FromPort: 16686
           ToPort: 16686
-          CidrIp: !Ref VpcCidr
-          Description: jaeger-query
-        - IpProtocol: tcp
-          FromPort: 14268
-          ToPort: 14269
-          CidrIp:  !Ref VpcCidr
-          Description: jaeger-collector (jaeger-thrift, health check)
+          SourceSecurityGroupId: !Ref WebserverSecurityGroup
+          Description: jaeger-query from the web servers
         - IpProtocol: tcp
           FromPort: 4318
           ToPort: 4318
-          CidrIp: !Ref VpcCidr
-          Description: jaeger-collector OTLP/HTTP (feature-server traces)
+          SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+          Description: jaeger-collector OTLP/HTTP (traces) from the feature servers
       SecurityGroupEgress:
         - IpProtocol: -1
           FromPort: 0
@@ -1202,6 +1387,159 @@ Resources:
       Tags:
         - Key: Name
           Value: !Sub '${AWS::StackName}-monitoring-sg'
+
+  # Rules between the tiers. Each names the source tier's security group and the port, so a
+  # tier reaches only what it uses: the RTP servers, for one, have no path to the database.
+  # They are separate resources because the tier groups reference each other.
+  FeatureServerHttpFromWeb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3009
+      SourceSecurityGroupId: !Ref WebserverSecurityGroup
+      Description: createCall and other REST requests from the api-server
+
+  FeatureServerSipTcpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (tcp) from the SIP servers
+
+  FeatureServerSipUdpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (udp) from the SIP servers
+
+  FeatureServerRtpFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: udp
+      FromPort: 16000
+      ToPort: 32000
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: RTP from the RTP servers
+
+  SbcSipSipTcpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: SIP (tcp) from the feature servers
+
+  SbcSipSipUdpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: SIP (udp) and OPTIONS pings from the feature servers
+
+  SbcSipSipTcpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (tcp) between SIP servers (calls to a user registered on the other one)
+
+  SbcSipSipUdpFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: SIP (udp) between SIP servers (calls to a user registered on the other one)
+
+  SbcSipOptionsFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: OPTIONS pings from the RTP servers
+
+  SbcSipDtmfFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcSipSecurityGroup
+      IpProtocol: udp
+      FromPort: 22224
+      ToPort: 22233
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: DTMF events from rtpengine-sidecar
+
+  SbcRtpNgFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 22222
+      ToPort: 22222
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: rtpengine ng protocol from the SIP servers
+
+  SbcRtpNgWsFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: rtpengine ng protocol over websocket from the SIP servers
+
+  SbcRtpOptionsFromSip:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 5060
+      ToPort: 5060
+      SourceSecurityGroupId: !Ref SbcSipSecurityGroup
+      Description: OPTIONS pings from the SIP servers
+
+  SbcRtpRtpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 40000
+      ToPort: 60000
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: RTP from the feature servers
+
+  SbcRtpRtpFromRtp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SbcRtpSecurityGroup
+      IpProtocol: udp
+      FromPort: 40000
+      ToPort: 60000
+      SourceSecurityGroupId: !Ref SbcRtpSecurityGroup
+      Description: RTP between RTP servers (media released from the feature server)
 
 ###########################################
 #
@@ -1272,7 +1610,7 @@ Resources:
           - UseDefaultRecordingInstanceType
           - !FindInMap [ArchInstanceTypeDefaults, !Ref Architecture, RecordingServerDefault]
           - !Ref RecordingInstanceType
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         IamInstanceProfile:
           Name: !Ref RecordingInstanceProfile
         SecurityGroupIds:
@@ -1292,6 +1630,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 # Set default user based on OS
                 if grep -q 'ID="rhel"' /etc/os-release; then
                     DEFAULT_USER=ec2-user
@@ -1338,7 +1680,7 @@ Resources:
 
 
               - JAMBONES_MYSQL_HOST: !GetAtt DatabaseCluster.ReadEndpoint.Address
-                JAMBONES_MYSQL_USER: !Ref MySQLUsername
+                JAMBONES_MYSQL_USER: jambonz_app
                 MONITORING_SERVER_IP: !GetAtt MonitoringServerEC2.PrivateIp
                 AWS_REGION: !Ref AWS::Region
 
@@ -1347,8 +1689,8 @@ Resources:
     Properties:
       Scheme: internal
       Subnets: 
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
       SecurityGroups:
         - !Ref RecordingALBSecurityGroup
       LoadBalancerAttributes:
@@ -1388,8 +1730,8 @@ Resources:
     Properties:
       AutoScalingGroupName: !Sub "${AWS::StackName}-recording-asg"
       VPCZoneIdentifier: 
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
       LaunchTemplate:
         LaunchTemplateId: !Ref RecordingLaunchTemplate
         Version: !GetAtt RecordingLaunchTemplate.LatestVersionNumber
@@ -1399,6 +1741,13 @@ Resources:
       TargetGroupARNs:
         - !Ref RecordingTargetGroup
       Tags:
+        # no value, only ordering: the NAT routes exist before a server boots in a private subnet
+        - !If
+          - CreatePrivateSubnets
+          - Key: jambonz:private-egress
+            Value: !Sub "${PrivateRouteNat1},${PrivateRouteNat2}"
+            PropagateAtLaunch: false
+          - !Ref AWS::NoValue
         - Key: Name
           Value: !Sub "${AWS::StackName}-recording-instance"
           PropagateAtLaunch: true
@@ -1429,8 +1778,8 @@ Resources:
       DBSubnetGroupName: !Sub '${AWS::StackName}-aurora-mysql-subnetgroup'
       DBSubnetGroupDescription: CloudFormation managed DB subnet group.
       SubnetIds:
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
 
   # Database audit log: connections only (logins, logouts, failed logins). Query and table
   # events are left off on purpose: on a busy cluster they cost a lot of CloudWatch ingestion.
@@ -1509,8 +1858,8 @@ Resources:
       CacheSubnetGroupName: !Sub '${AWS::StackName}-cache-subnetgroup'
       Description: !Sub '${AWS::StackName} Subnet Group'
       SubnetIds:
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
 
   ElastiCacheParameterGroup:
     Type: AWS::ElastiCache::ParameterGroup
@@ -1556,6 +1905,10 @@ Resources:
       PermissionsBoundary: !If [HasPermissionsBoundary, !Ref PermissionsBoundaryArn, !Ref AWS::NoValue]
       Description: jambonz monitoring server
       RoleName: !Sub '${AWS::StackName}-monitoring-ec2-role'
+      ManagedPolicyArns: !If
+        - UseSessionManager
+        - [!Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore']
+        - !Ref AWS::NoValue
       AssumeRolePolicyDocument:
         Statement:
         - Effect: Allow
@@ -1596,7 +1949,7 @@ Resources:
         HttpEndpoint: enabled
         HttpTokens: required
         HttpPutResponseHopLimit: 1
-      SubnetId: !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
+      SubnetId: !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
       ImageId: !FindInMap [ "Arch2AMI", !Ref Architecture, "MonitoringServerAmi"]
       InstanceType: !If
         - UseDefaultMonitoringServerInstanceType
@@ -1605,7 +1958,7 @@ Resources:
       SecurityGroupIds:
         - Ref: SshSecurityGroup
         - Ref: MonitoringSecurityGroup
-      KeyName: !Ref KeyName
+      KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
       Monitoring: true
       BlockDeviceMappings:
         - DeviceName: /dev/xvda
@@ -1619,6 +1972,30 @@ Resources:
           Fn::Sub:
             - |
               #!/bin/bash -xe
+              # Session Manager (EnableSessionManager): the agent ships disabled in the image
+              if [[ "${EnableSessionManager}" == "true" ]]; then
+                sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+              fi
+              # Set default user based on OS
+              if grep -q 'ID="rhel"' /etc/os-release; then
+                  DEFAULT_USER=ec2-user
+              else
+                  DEFAULT_USER=admin
+              fi
+
+              # Sync SSH keys from default user to jambonz user
+              echo "Syncing SSH keys to jambonz user..."
+              if [ -f "/home/$DEFAULT_USER/.ssh/authorized_keys" ] && [ -s "/home/$DEFAULT_USER/.ssh/authorized_keys" ]; then
+                  mkdir -p /home/jambonz/.ssh
+                  cp "/home/$DEFAULT_USER/.ssh/authorized_keys" /home/jambonz/.ssh/
+                  chown -R jambonz:jambonz /home/jambonz/.ssh
+                  chmod 700 /home/jambonz/.ssh
+                  chmod 600 /home/jambonz/.ssh/authorized_keys
+                  echo "SSH keys copied from $DEFAULT_USER to jambonz"
+              else
+                  echo "Warning: No SSH keys found for $DEFAULT_USER"
+              fi
+
               # restart heplify-server
               sudo systemctl restart heplify-server.service
 
@@ -1661,6 +2038,12 @@ Resources:
             - EnableOpenTelemetry: !Ref EnableOpenTelemetry
               AWS_REGION: !Ref AWS::Region
       Tags:
+        # no value, only ordering: the NAT routes exist before a server boots in a private subnet
+        - !If
+          - CreatePrivateSubnets
+          - Key: jambonz:private-egress
+            Value: !Sub "${PrivateRouteNat1},${PrivateRouteNat2}"
+          - !Ref AWS::NoValue
         -
           Key: Name
           Value: !Sub '${AWS::StackName}-monitoring-server'
@@ -1704,6 +2087,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -1839,7 +2223,7 @@ Resources:
           GroupName: !Ref MyPlacementGroup
         IamInstanceProfile:
           Name: !Ref SbcSipInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         NetworkInterfaces:
           - AssociatePublicIpAddress: true
             Groups:
@@ -1860,6 +2244,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 echo "running jambonz user data script"
 
                 # Detecting the Linux distribution
@@ -2177,7 +2565,7 @@ Resources:
                 VPC_CIDR: !Ref VpcCidr
                 JAMBONES_MYSQL_HOST: !GetAtt DatabaseCluster.ReadEndpoint.Address
                 JAMBONES_MYSQL_WRITE_HOST: !GetAtt DatabaseCluster.Endpoint.Address
-                JAMBONES_MYSQL_USER: !Ref MySQLUsername
+                JAMBONES_MYSQL_USER: jambonz_app
                 JAMBONES_REDIS_HOST: !GetAtt ElastiCacheReplicationGroup.PrimaryEndPoint.Address
                 JAMBONES_SAMPLE_RATE: !Ref StatsSampleRate
                 MONITORING_SERVER_IP: !GetAtt MonitoringServerEC2.PrivateIp
@@ -2251,6 +2639,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -2307,9 +2696,9 @@ Resources:
           GroupName: !Ref MyPlacementGroup
         IamInstanceProfile:
           Name: !Ref FeatureServerInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         NetworkInterfaces:
-          - AssociatePublicIpAddress: true
+          - AssociatePublicIpAddress: !If [UsePrivateSubnets, false, true]
             Groups:
               - Ref: SshSecurityGroup
               - Ref: FeatureServerSecurityGroup
@@ -2328,6 +2717,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash -e
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
                 #
                 # Cache a bucket name on this host
                 echo "running jambonz user data script"
@@ -2463,7 +2856,7 @@ Resources:
                 echo "user data script completed"
               - VPC_CIDR: !Ref VpcCidr
                 JAMBONES_MYSQL_HOST: !GetAtt DatabaseCluster.ReadEndpoint.Address
-                JAMBONES_MYSQL_USER: !Ref MySQLUsername
+                JAMBONES_MYSQL_USER: jambonz_app
                 JAMBONES_REDIS_HOST: !GetAtt ElastiCacheReplicationGroup.PrimaryEndPoint.Address
                 AWS_REGION: !Ref AWS::Region
                 JAMBONES_SAMPLE_RATE: !Ref StatsSampleRate
@@ -2495,9 +2888,16 @@ Resources:
       TerminationPolicies:
       - OldestInstance
       VPCZoneIdentifier: 
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
       Tags:
+        # no value, only ordering: the NAT routes exist before a server boots in a private subnet
+        - !If
+          - CreatePrivateSubnets
+          - Key: jambonz:private-egress
+            Value: !Sub "${PrivateRouteNat1},${PrivateRouteNat2}"
+            PropagateAtLaunch: false
+          - !Ref AWS::NoValue
         - 
           Key: Name
           Value: !Sub '${AWS::StackName}-feature-server'
@@ -2547,6 +2947,7 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
@@ -2615,7 +3016,7 @@ Resources:
             DeviceIndex: 0
         IamInstanceProfile:
           Name: !Ref SbcRtpServerInstanceProfile
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         BlockDeviceMappings:
           - DeviceName: /dev/xvda
             Ebs:
@@ -2630,6 +3031,10 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
 
                 echo "running jambonz user data script"
 
@@ -2743,8 +3148,6 @@ Resources:
 
               - VPC_CIDR: !Ref VpcCidr
                 AWS_REGION: !Ref AWS::Region
-                JAMBONES_MYSQL_HOST: !GetAtt DatabaseCluster.ReadEndpoint.Address
-                JAMBONES_MYSQL_USER: !Ref MySQLUsername
                 JAMBONES_SAMPLE_RATE: !Ref StatsSampleRate
                 JAMBONES_REDIS_HOST: !GetAtt ElastiCacheReplicationGroup.PrimaryEndPoint.Address
                 MONITORING_SERVER_IP: !GetAtt MonitoringServerEC2.PrivateIp
@@ -2833,12 +3236,13 @@ Resources:
       Path: /
       ManagedPolicyArns:
         - !Ref InstanceAgentPolicy
+        - !If [UseSessionManager, !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore', !Ref AWS::NoValue]
       Policies:
         - PolicyName: jambonz
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
-              # the jambonz secrets (see SsmSecrets): the web tier reads common
+              # the jambonz secrets (see SsmSecrets): the web tier reads common and web
               - Effect: Allow
                 Action:
                   - 'ssm:GetParameter'
@@ -2846,6 +3250,8 @@ Resources:
                 Resource:
                   - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jambonz/${AWS::StackName}/common'
                   - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jambonz/${AWS::StackName}/common/*'
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jambonz/${AWS::StackName}/web'
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/jambonz/${AWS::StackName}/web/*'
               # the portal's per-call log view (api-server recent-calls) reads the feature server log group
               - Effect: Allow
                 Action: 'logs:FilterLogEvents'
@@ -2885,7 +3291,7 @@ Resources:
         SecurityGroupIds:
           - !Ref SshSecurityGroup
           - !Ref WebserverSecurityGroup
-        KeyName: !Ref KeyName
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
         Monitoring:
           Enabled: true
         BlockDeviceMappings:
@@ -2902,15 +3308,22 @@ Resources:
             Fn::Sub:
               - |
                 #!/bin/bash -xe
+                # Session Manager (EnableSessionManager): the agent ships disabled in the image
+                if [[ "${EnableSessionManager}" == "true" ]]; then
+                  sudo systemctl enable --now amazon-ssm-agent || echo "WARNING: could not start amazon-ssm-agent; this image may predate it"
+                fi
 
                 echo "running jambonz user data script"
 
-                # The database password is needed here only to seed or migrate the schema.
-                # Read it with tracing off (-x would copy it into cloud-init-output.log and
-                # the EC2 console log) and hand it to mysql and the db scripts through the
-                # environment, never on a command line.
+                # The database master password is needed here only to seed or migrate the schema
+                # and to create the application login. Read both passwords with tracing off (-x
+                # would copy them into cloud-init-output.log and the EC2 console log) and hand
+                # them to mysql and the db scripts through the environment or stdin, never on a
+                # command line.
                 set +x
                 MYSQL_PWD=$(aws ssm get-parameter --region ${AWS_REGION} --with-decryption \
+                  --name /jambonz/${AWS::StackName}/web/MYSQL_ADMIN_PASSWORD --query Parameter.Value --output text)
+                APP_DB_PASSWORD=$(aws ssm get-parameter --region ${AWS_REGION} --with-decryption \
                   --name /jambonz/${AWS::StackName}/common/JAMBONES_MYSQL_PASSWORD --query Parameter.Value --output text)
                 export MYSQL_PWD JAMBONES_MYSQL_PASSWORD="$MYSQL_PWD"
                 set -x
@@ -2961,7 +3374,7 @@ Resources:
                 export JAMBONES_ADMIN_INITIAL_PASSWORD
 
                 # check if database already has tables (i.e. not a fresh deployment)
-                TABLE_COUNT=$(mysql -h ${JAMBONES_MYSQL_HOST} -u admin -D jambones -sN -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='jambones'")
+                TABLE_COUNT=$(mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} -D jambones -sN -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='jambones'")
 
                 if [ "$TABLE_COUNT" -eq 0 ]; then
                   echo "seeding database (first-time deployment).."
@@ -2969,25 +3382,42 @@ Resources:
                   DEFAULT_TOKEN=$(uuidgen)
                   sudo sed -i "s/9351f46a-678c-43f5-b8a6-d4eb58d131af/$DEFAULT_ACCOUNT_SID/g" $HOME/apps/api-server/db/seed-production-database-open-source.sql
                   sudo sed -i "s/38700987-c7a4-4685-a5bb-af378f9734de/$DEFAULT_TOKEN/g" $HOME/apps/api-server/db/seed-production-database-open-source.sql
-                  mysql -h ${JAMBONES_MYSQL_HOST} -u admin -D jambones < $HOME/apps/api-server/db/jambones-sql.sql
+                  mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} -D jambones < $HOME/apps/api-server/db/jambones-sql.sql
                   sudo sed -i 's/public-apps.jambonz.cloud/public-apps.${URLPortal}/g' $HOME/apps/api-server/db/seed-production-database-open-source.sql
-                  mysql -h ${JAMBONES_MYSQL_HOST} -u admin -D jambones < $HOME/apps/api-server/db/seed-production-database-open-source.sql
-                  JAMBONES_MYSQL_HOST=${JAMBONES_MYSQL_HOST} JAMBONES_MYSQL_USER=admin JAMBONES_MYSQL_DATABASE=jambones $HOME/apps/api-server/db/reset_admin_password.js
+                  mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} -D jambones < $HOME/apps/api-server/db/seed-production-database-open-source.sql
+                  JAMBONES_MYSQL_HOST=${JAMBONES_MYSQL_HOST} JAMBONES_MYSQL_USER=${MySQLUsername} JAMBONES_MYSQL_DATABASE=jambones $HOME/apps/api-server/db/reset_admin_password.js
 
                   # add row to system information table
                   # must be the name the TLS certificate covers
                   SIP_DOMAIN_DB="${SipDomain}"
                   [ -z "$SIP_DOMAIN_DB" ] && SIP_DOMAIN_DB="sip.${URLPortal}"
-                  mysql -h ${JAMBONES_MYSQL_HOST} -u admin -D jambones -e $'insert into system_information (domain_name, sip_domain_name, monitoring_domain_name) values ('\'''"${URLPortal}"''\'', '\'''"$SIP_DOMAIN_DB"''\'', '\''grafana.'"${URLPortal}"''\'')'
+                  mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} -D jambones -e $'insert into system_information (domain_name, sip_domain_name, monitoring_domain_name) values ('\'''"${URLPortal}"''\'', '\'''"$SIP_DOMAIN_DB"''\'', '\''grafana.'"${URLPortal}"''\'')'
 
                   # record the schema version so upgrade-jambonz-db.js knows the DB is initialized
                   SCHEMA_VERSION=$(node -p "require('$HOME/apps/api-server/package.json').version")
                   echo "Setting schema_version to $SCHEMA_VERSION"
-                  mysql -h ${JAMBONES_MYSQL_HOST} -u admin -D jambones -e "INSERT INTO schema_version (version) VALUES ('$SCHEMA_VERSION')"
+                  mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} -D jambones -e "INSERT INTO schema_version (version) VALUES ('$SCHEMA_VERSION')"
                 else
                   echo "database already exists, running migrations.."
-                  JAMBONES_MYSQL_HOST=${JAMBONES_MYSQL_HOST} JAMBONES_MYSQL_USER=admin JAMBONES_MYSQL_DATABASE=jambones node $HOME/apps/api-server/db/upgrade-jambonz-db.js
+                  JAMBONES_MYSQL_HOST=${JAMBONES_MYSQL_HOST} JAMBONES_MYSQL_USER=${MySQLUsername} JAMBONES_MYSQL_DATABASE=jambones node $HOME/apps/api-server/db/upgrade-jambonz-db.js
                 fi
+
+                # The application login. Every tier, this one included, connects as jambonz_app:
+                # read and write on the tables of the jambones schema, nothing else (no schema
+                # changes, no other schema, no user administration). Idempotent, so every web
+                # server runs it, and it re-applies the password, which is how a rotated
+                # common/JAMBONES_MYSQL_PASSWORD reaches the database. The password goes in on
+                # stdin with tracing off. A failure stops this script here (-e), with mysql's
+                # error in cloud-init-output.log.
+                echo "creating or updating the application database login jambonz_app.."
+                set +x
+                mysql -h ${JAMBONES_MYSQL_HOST} -u ${MySQLUsername} << EOF
+                CREATE USER IF NOT EXISTS 'jambonz_app'@'%' IDENTIFIED BY '$APP_DB_PASSWORD';
+                ALTER USER 'jambonz_app'@'%' IDENTIFIED BY '$APP_DB_PASSWORD';
+                GRANT SELECT, INSERT, UPDATE, DELETE ON jambones.* TO 'jambonz_app'@'%';
+                EOF
+                set -x
+                echo "application database login jambonz_app is ready"
 
                 # jambonz webapp
                 echo "configuring webapp.."
@@ -3065,7 +3495,7 @@ Resources:
 
                 echo "building api-server"
                 sudo -u $USER bash -c "cd $HOME/apps/api-server && npm ci"
-                unset MYSQL_PWD JAMBONES_MYSQL_PASSWORD JAMBONES_ADMIN_INITIAL_PASSWORD
+                unset MYSQL_PWD APP_DB_PASSWORD JAMBONES_MYSQL_PASSWORD JAMBONES_ADMIN_INITIAL_PASSWORD
 
                 # the api-server's secrets come from Parameter Store at every start (ssm-env preload)
                 sudo /opt/jambonz/apply-ssm-secrets.sh "/jambonz/${AWS::StackName}/common" ${AWS_REGION} \
@@ -3156,7 +3586,7 @@ Resources:
                 echo "webserver user data script completed"
               - VPC_CIDR: !Ref VpcCidr
                 JAMBONES_MYSQL_HOST: !GetAtt DatabaseCluster.Endpoint.Address
-                JAMBONES_MYSQL_USER: !Ref MySQLUsername
+                JAMBONES_MYSQL_USER: jambonz_app
                 JAMBONES_REDIS_HOST: !GetAtt ElastiCacheReplicationGroup.PrimaryEndPoint.Address
                 JAMBONES_SAMPLE_RATE: !Ref StatsSampleRate
                 MONITORING_SERVER_IP:  !GetAtt MonitoringServerEC2.PrivateIp
@@ -3348,8 +3778,8 @@ Resources:
     Properties:
       AutoScalingGroupName: !Sub "${AWS::StackName}-webserver-asg"
       VPCZoneIdentifier:
-        - !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]
-        - !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet1, !Select [0, !Split [",", !Ref ExistingSubnetIds]]]]
+        - !If [UsePrivateSubnets, !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]]
       LaunchTemplate:
         LaunchTemplateId: !Ref WebLaunchTemplate
         Version: !GetAtt WebLaunchTemplate.LatestVersionNumber
@@ -3360,6 +3790,13 @@ Resources:
       TargetGroupARNs:
         - !Ref WebTargetGroup
       Tags:
+        # no value, only ordering: the NAT routes exist before a server boots in a private subnet
+        - !If
+          - CreatePrivateSubnets
+          - Key: jambonz:private-egress
+            Value: !Sub "${PrivateRouteNat1},${PrivateRouteNat2}"
+            PropagateAtLaunch: false
+          - !Ref AWS::NoValue
         - Key: Name
           Value: !Sub '${AWS::StackName}-webserver'
           PropagateAtLaunch: true
@@ -3455,6 +3892,16 @@ Outputs:
     Value: !If [CreateVpc, !Ref PublicSubnet2, !Select [1, !Split [",", !Ref ExistingSubnetIds]]]
     Export:
       Name: !Sub "${AWS::StackName}-PublicSubnet2"
+
+  PrivateSubnets:
+    Condition: UsePrivateSubnets
+    Description: "The private subnets this stack deployed into (PrivateSubnets=true)"
+    Value: !Join [ ",", [ !If [CreateVpc, !Ref PrivateSubnet1, !Select [0, !Split [",", !Ref ExistingPrivateSubnetIds]]], !If [CreateVpc, !Ref PrivateSubnet2, !Select [1, !Split [",", !Ref ExistingPrivateSubnetIds]]] ] ]
+
+  NatGatewayIPs:
+    Condition: CreatePrivateSubnets
+    Description: "Source addresses of outbound traffic from the private subnets (the NAT gateways). Allowlist these where your webhooks or vendors filter by address."
+    Value: !Join [ ",", [ !Ref NatEIP1, !Ref NatEIP2 ] ]
 
   RecordingLoadBalancerDnsName:
       Description: DNS name of the Recording Server Application Load Balancer
