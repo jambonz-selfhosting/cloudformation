@@ -224,10 +224,10 @@ parameter set are not affected.
   AZs or whether you pasted the same id twice — either produces
   `DBSubnetGroupDoesNotCoverEnoughAZs` or "At least two subnets in two different
   Availability Zones must be specified" part-way into the create.
-- **Both subnets must be public** — each needs a default route (`0.0.0.0/0`) to an internet
-  gateway. jambonz needs public IPs for SIP, RTP and the portal, and instances download
-  packages from the internet on first boot. Private subnets behind a NAT gateway will not
-  work.
+- **These two subnets must be public** — each needs a default route (`0.0.0.0/0`) to an
+  internet gateway. jambonz needs public IPs for SIP, RTP and the portal, and instances
+  download packages from the internet on first boot. To run the other tiers in private
+  subnets, pass those separately in `ExistingPrivateSubnetIds` (see "Private subnets").
 - **Auto-assign public IPv4 must be enabled on both subnets, and this failure is silent.**
   The SBC and feature server instances request a public IP explicitly, but the web server, the monitoring server and the recording servers
   inherit it from the subnet setting — and AWS defaults auto-assign to **off** for subnets
@@ -563,14 +563,21 @@ Servers in the private subnets have no public address and no route in from the i
   Redis to other subnets, which replaces them.
 - **When the stack creates the VPC** it also creates the two private subnets and a NAT gateway in each
   availability zone. That uses two more Elastic IPs; they are listed in the `NatGatewayIPs` output, and
-  are the source addresses your webhooks and vendors will see. NAT gateways charge per GB, so a
-  deployment that streams call audio out of the feature servers should budget for it.
+  are the source addresses your webhooks and vendors will see. NAT gateways charge for every GB
+  they process, and with private subnets all feature-server traffic to webhooks and speech
+  vendors goes through them. A 16 kHz linear16 stream to a speech vendor is about 115 MB an
+  hour; at the us-east-1 price of $0.045 per GB that is about half a cent per stream-hour, or
+  roughly $3,700 a month for 1,000 streams running around the clock. That is on top of the
+  usual data transfer out, which you pay either way.
 - **In an existing VPC** (`ExistingVpcId`), set `ExistingPrivateSubnetIds` to two private subnets in the
   same availability zones as `ExistingSubnetIds`, and provide their route out yourself. Every server
   must reach AWS service endpoints at boot, and the feature servers must reach your webhooks and
   speech vendors.
 - **Reaching the private servers.** They cannot be reached by SSH from outside the VPC. Use
-  `EnableSessionManager=true`, or hop through an SBC server.
+  `EnableSessionManager=true`, or connect from a VPN or bastion inside the VPC whose address
+  range `AllowedSshCidr` covers. Hopping through an SBC server does not work: no rule lets one
+  server reach another on port 22, and adding one would give the internet-facing tier a path
+  to SSH on every server.
 
 ## Ports
 

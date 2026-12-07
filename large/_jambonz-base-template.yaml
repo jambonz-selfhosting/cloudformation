@@ -351,7 +351,7 @@ Parameters:
     AllowedPattern: ^$|^subnet-[0-9a-f]{8,17},subnet-[0-9a-f]{8,17}$
     ConstraintDescription: must be blank, or exactly two comma-separated subnet ids with no spaces (subnet-0aaa...,subnet-0bbb...)
   MySQLUsername:
-    Description: 'the database master (admin) username. Only the web servers use it, at boot, to create and migrate the schema. The jambonz applications log in as jambonz_app, which the stack creates with read and write access to the jambones schema only.'
+    Description: 'the database master (admin) username. Only the web servers use it, at boot, to create and migrate the schema. The jambonz applications log in as jambonz_app, which the stack creates with read and write access to the jambones schema only. UPDATING A STACK CREATED BEFORE 11.1.17: the update switches the shared database password to jambonz_app at once, but feature, SIP and RTP servers launched before it still use the master username, so any process that restarts on one of them fails to log in. Replace the web servers first, then every other server, in one maintenance window (README, "Database logins").'
     Type: String
     Default: 'admin'
   URLPortal:
