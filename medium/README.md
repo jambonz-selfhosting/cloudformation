@@ -43,7 +43,7 @@ The medium deployment creates:
 | `VpcCidr` | CIDR range of the VPC. When using an existing VPC, set this to that VPC's CIDR | 172.20.0.0/16 |
 | `ExistingVpcId` | Optional. Blank creates a new VPC; set to a `vpc-...` id to deploy into a VPC you already have | (blank) |
 | `ExistingSubnetIds` | Optional. Required when `ExistingVpcId` is set: exactly two public subnet ids in different AZs, comma separated with no spaces | (blank) |
-| `MySQLUsername` | Database username | admin |
+| `MySQLUsername` | Database master (admin) username. Only the web/monitoring server uses it, at first boot, to create the schema. The applications log in as `jambonz_app` (see [Database logins](#database-logins)) | admin |
 | `Cloudwatch` | Enable CloudWatch logging | true |
 | `CloudwatchLogRetention` | Days to retain CloudWatch logs (1–365). Enforced on the log groups: a shorter value deletes older events. SOC 2 typically expects ≥ 90 | 90 |
 | `KrispApiKey` | Optional Krisp API key for noise isolation and turn-taking (contact support@jambonz.org for info) | (none) |
@@ -66,7 +66,7 @@ The medium deployment creates:
 
 ## Secrets
 
-The stack generates every secret it needs: the database master password, the JWT and
+The stack generates every secret it needs: the two database passwords, the JWT and
 encryption secrets, and the credential the feature servers present to the recording servers.
 It keeps them in Secrets Manager and copies them into SSM Parameter Store as SecureString
 parameters:
@@ -74,6 +74,7 @@ parameters:
 | Path | Read by |
 |---|---|
 | `/jambonz/<stack-name>/common` | every server |
+| `/jambonz/<stack-name>/web` | web/monitoring server (the database master password) |
 | `/jambonz/<stack-name>/fs` | feature servers |
 | `/jambonz/<stack-name>/recording` | recording servers |
 
@@ -84,6 +85,56 @@ The parameters are deleted with the stack.
 To change a value, update the parameter, then restart the processes that read it. **Never
 change `ENCRYPTION_SECRET` once the system holds data.** It encrypts the vendor credentials
 stored in the database, and changing it makes them unreadable.
+
+### Database logins
+
+The database has two logins, each with a generated password:
+
+| Login | Used by | Can do |
+|---|---|---|
+| `jambonz_app` | every jambonz application, on every tier | read and write rows in the `jambones` schema. It cannot change the schema, see any other schema, or manage users. |
+| the master user (`MySQLUsername`, default `admin`) | the web/monitoring server, at first boot only | create and migrate the schema, and create `jambonz_app` |
+
+The `jambonz_app` password is `common/JAMBONES_MYSQL_PASSWORD`. The master password is
+`web/MYSQL_ADMIN_PASSWORD`, which only the web/monitoring server's role can read; no
+application is started with it.
+
+The web/monitoring server creates `jambonz_app` when it first boots, after it has seeded the
+schema, so on a new stack the other tiers log connection errors until it has finished
+booting.
+
+**Updating a stack created from an earlier release needs a manual step.** Earlier releases
+ran every application as the master user. The web/monitoring server is a single instance,
+and its boot script does not run again when the stack is updated, so the update does not
+create `jambonz_app` by itself. After the update, `common/JAMBONES_MYSQL_PASSWORD` holds the
+`jambonz_app` password while every running server is still configured with the master
+username, so any process that restarts fails to log in. In one maintenance window, right
+after the stack update:
+
+1. On the web/monitoring server, create the login as the master user. This reads both
+   passwords from Parameter Store and keeps them off the command line:
+
+   ```bash
+   REGION=<region>; STACK=<stack-name>; DBHOST=<Aurora writer endpoint>
+   export MYSQL_PWD=$(aws ssm get-parameter --region $REGION --with-decryption \
+     --name /jambonz/$STACK/web/MYSQL_ADMIN_PASSWORD --query Parameter.Value --output text)
+   APP=$(aws ssm get-parameter --region $REGION --with-decryption \
+     --name /jambonz/$STACK/common/JAMBONES_MYSQL_PASSWORD --query Parameter.Value --output text)
+   mysql -h $DBHOST -u admin << EOF      # admin, or your MySQLUsername
+   CREATE USER IF NOT EXISTS 'jambonz_app'@'%' IDENTIFIED BY '$APP';
+   ALTER USER 'jambonz_app'@'%' IDENTIFIED BY '$APP';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON jambones.* TO 'jambonz_app'@'%';
+   EOF
+   unset MYSQL_PWD APP
+   ```
+2. On the same server, change `JAMBONES_MYSQL_USER` to `jambonz_app` in
+   `~/apps/ecosystem.config.js`, then `pm2 restart all --update-env`.
+3. Replace the SBC, feature and recording servers (an instance refresh of each auto scaling
+   group), so that they boot with the new login.
+
+To rotate the application password later, update `common/JAMBONES_MYSQL_PASSWORD`,
+`common/JAMBONES_MYSQL_WRITE_PASSWORD` and `recording/MYSQL_PASSWORD`, run step 1 again, then
+restart the applications.
 
 ## Deploying into an existing VPC
 
@@ -173,46 +224,53 @@ parameter set are not affected.
   still looks correct — calls connect with no audio and there is nothing in the stack events
   to point at.
 - **`VpcCidr` must match the existing VPC's CIDR.** CloudFormation cannot look up the CIDR
-  of an existing VPC, so you have to tell it, and nothing verifies your answer. It does two
-  jobs: it drives the security group rules that let jambonz components reach each other, and
-  it is passed to the feature servers as `JAMBONES_NETWORK_CIDR`, which is how jambonz tells
+  of an existing VPC, so you have to tell it, and nothing verifies your answer. It is passed
+  to the SBC and feature servers as `JAMBONES_NETWORK_CIDR`, which is how jambonz tells
   internal traffic from external. Get it wrong — for instance by leaving the default while
-  your VPC is `10.42.0.0/16` — and the database, cache and inter-component ports are closed
-  to the very instances that need them while SIP is misclassified. Nothing fails at deploy
-  time; the stack reaches `CREATE_COMPLETE` and calls die with no obvious cause.
+  your VPC is `10.42.0.0/16` — and SIP between the tiers is misclassified. Nothing fails at
+  deploy time; the stack reaches `CREATE_COMPLETE` and calls die with no obvious cause. It
+  no longer drives any security group rule (see below).
 - **DNS resolution and DNS hostnames should be enabled** on the VPC. The stack enables both
   on the VPC it creates, and the database and cache endpoints are resolved by name. Note
   that `enableDnsHostnames` is **off** by default for a VPC you created yourself, so check
   rather than assume.
 - The subnets must be in the region the template was generated for.
 
-### Security: what `VpcCidr` opens up in a shared VPC
+### Security: which tier can reach which
 
-Read this before deploying into a VPC that hosts anything else. jambonz components reach
-each other through security group rules written against `VpcCidr`, not against each other's
-security groups. When the stack created its own VPC that CIDR meant "jambonz only". In an
-existing VPC the same rules mean **every workload in that VPC** — 20 rules in total:
+No rule between jambonz components is written against the VPC's address range. Each one
+names the security group of the tier that makes the connection, and the port. Another
+workload in the same VPC, or a jambonz tier that has no business with a service, has no
+path to it.
 
-| Port(s) | Service | Note |
-|---------|---------|------|
-| 3306 | Aurora MySQL | CDRs, account API keys, SIP credentials. `PubliclyAccessible: false` is the only other control. |
-| 6379 | ElastiCache Redis | live call state. No equivalent fallback. |
-| 8086, 8088 | InfluxDB + backup port | **typically unauthenticated** — call metrics |
-| 9080, 9060/udp | Homer webapp + HEP | full SIP capture, i.e. call metadata |
-| 4000 | Grafana | dashboards |
-| 16686, 14268-14269 | Jaeger query + collector | traces |
-| 3000-3009 | internal HTTP between api/sbc/feature servers | |
-| 5060/udp, 5060/tcp | SIP between components | |
-| 8080, 9090, 22222-22223/udp, 22224-22233/udp | rtpengine ng/ws, Prometheus scrape, DTMF events | |
-| 16000-32000/udp, 40000-60000/udp | RTP media | |
+| Service | Port(s) | Reachable from |
+|---------|---------|----------------|
+| Aurora MySQL | 3306 | SBC, feature, web/monitoring and recording servers |
+| ElastiCache Redis | 6379 | SBC, feature and web/monitoring servers |
+| InfluxDB (web/monitoring server) | 8086 | SBC, feature and recording servers |
+| SIP capture, HEP (web/monitoring server) | 9060/udp | SBC servers |
+| jaeger-collector OTLP (web/monitoring server) | 4318 | feature servers |
+| API server (web/monitoring server) | 3000 | feature servers |
+| Feature server HTTP | 3000-3009 | web/monitoring server |
+| Feature server SIP | 5060 tcp and udp | SBC servers |
+| Feature server RTP | 16000-32000/udp | SBC servers |
+| SBC SIP, from inside | 5060 tcp and udp | feature servers and the other SBC servers |
+| SBC DTMF events | 22224-22233/udp | the other SBC servers |
+| SBC media, from inside | 40000-60000/udp | feature servers and the other SBC servers |
 
-Any EC2 instance, VPC-attached Lambda or container anywhere in that VPC can reach all of it.
-InfluxDB and Homer are the ones worth pausing on: they are usually unauthenticated and they
-hold call metadata.
+InfluxDB and the SIP capture store have no login in this release, so these rules are what
+limits access to them. Grafana, SIP capture retrieval and jaeger-query are used only by
+nginx and the API server on the web/monitoring server itself, so nothing else can reach
+them.
 
-If that is not acceptable, deploy into a VPC dedicated to jambonz (or its own account), or
-convert these rules to `SourceSecurityGroupId` — the templates already use that form in a
-few places, and doing so would remove the dependence on `VpcCidr` entirely.
+Rules that earlier releases opened to the whole VPC and that no jambonz component uses from
+another server are gone: 3000-3009, 8080, 9090 and 22222-22223/udp on the SBC servers (each
+SBC talks to its own rtpengine over loopback), and 3000, 4000, 8088, 9080, 16686 and
+14268-14269 on the web/monitoring server. If you run something of your own in the VPC that
+connects to one of these services (a database client on a bastion, a Prometheus server that
+scrapes drachtio on 9090, an application that calls the API on port 3000 and not through
+nginx on 80/443), add a rule for it to the relevant security group after the stack is
+created or updated.
 
 ### What the stack does and does not touch
 
