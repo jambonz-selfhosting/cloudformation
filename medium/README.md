@@ -36,6 +36,7 @@ The medium deployment creates:
 | `ElastiCacheNodeType` | ElastiCache node type | cache.t3.medium |
 | `AuroraDBMinCapacity` | Aurora Serverless min ACU | 0.5 |
 | `AuroraDBMaxCapacity` | Aurora Serverless max ACU | 4 |
+| `DatabaseMaxConnections` | `max_connections` on the Aurora instance; see [Database connections](#database-connections) | 700 |
 | `AllowedSshCidr` | **Required.** CIDR allowed to SSH to the instances: your admin IP as `x.x.x.x/32`, or your VPN range | (none) |
 | `AllowedHttpCidr` | CIDR for HTTP/HTTPS access | 0.0.0.0/0 |
 | `AllowedSbcCidr` | CIDR for SIP/RTP access | 0.0.0.0/0 |
@@ -502,6 +503,78 @@ ssh -i /path/to/keypair.pem jambonz@<SbcServerIP>
 | 443 | TCP | HTTPS (nginx) |
 | 3000 | TCP | API Server |
 | 9080 | TCP | Homer |
+
+## Database connections
+
+Aurora refuses new connections once `max_connections` is reached. A jambonz process that
+cannot open its pool at startup exits, so pm2 restarts it in a loop (`Error: Too many
+connections`), and that happens first on the server that was just launched: a scale-out
+adds a server that never comes up. Size `max_connections` for the largest the stack will
+ever be, not for today.
+
+**Where the connections come from.** Every jambonz process opens its own MySQL pools. A
+pool opens connections only as queries need them, but it keeps every connection it has
+opened, so under load each pool sits at its limit. The stack has a single Aurora instance:
+its reader endpoint and writer endpoint are the same instance, so reader pools and writer
+pools all count against the one limit. Processes that run "one per vCPU" scale with the
+instance type.
+
+Connections per server, on the default 4-vCPU instance types:
+
+| Server | MySQL processes and pools | Connections | Formula |
+|---|---|---|---|
+| Feature server | `feature-server`, one per vCPU: reader pool of 10 | 40 | 10 × vCPUs |
+| SBC | `inbound`, one per vCPU: reader 10. `outbound`: reader 10. `sbc-sip-sidecar`: reader 5 + writer 10 | 65 | 10 × vCPUs + 25 |
+| Web/monitoring | `api-server`, one per vCPU: three pools of 10 each | 120 | 30 × vCPUs |
+| Recording | `upload_recordings`: pool of 10 | 10 | 10 |
+
+At the smallest size (one of each) that is about 235. At the Auto Scaling groups' maximums
+(4 SBCs, 4 feature servers, 8 recording servers) it is 4 × 65 + 4 × 40 + 120 + 8 × 10 = 620.
+The default `DatabaseMaxConnections` of 700 covers that. If you raise an Auto Scaling
+group's maximum or choose larger instance types, recompute with the formulas and raise
+`DatabaseMaxConnections` to match.
+
+Add headroom on top of the total for admin sessions and for servers that are briefly doubled
+up while an Auto Scaling group replaces them (the old one drains while the new one starts).
+
+**Why it is set explicitly.** For Aurora Serverless v2, AWS's default `max_connections` is
+fixed by the maximum ACU, not the current one: 135 at 4 ACU, 1000 at 8 ACU, 2000 at 16 ACU.
+The template sets it from `DatabaseMaxConnections` instead. Raising it above AWS's default
+costs some memory: a much higher value can keep Aurora from scaling all the way down to
+`AuroraDBMinCapacity` when idle.
+
+**Changing it on a running stack.** `max_connections` is a dynamic parameter: a new value
+takes effect at once, without a reboot, and existing connections are not dropped. The
+preferred way is a stack update that changes `DatabaseMaxConnections` (with
+`UsePreviousValue` for the other parameters). In an emergency, when servers are already
+failing to start, change the parameter group directly:
+
+```bash
+REGION=<region>; STACK=<stack-name>
+aws rds modify-db-parameter-group --region $REGION \
+  --db-parameter-group-name $STACK-aurora-mysql-instance-params \
+  --parameters "ParameterName=max_connections,ParameterValue=1500,ApplyMethod=immediate"
+```
+
+Then update the stack's `DatabaseMaxConnections` to the same value, so that the template and
+the database agree and a later stack update does not put the old value back.
+
+Check that the new value is in force, and how close the database has come to it:
+
+```bash
+# ParameterApplyStatus should read in-sync
+aws rds describe-db-instances --region $REGION \
+  --filters Name=db-cluster-id,Values=$STACK-aurora-mysql-cluster \
+  --query 'DBInstances[].DBParameterGroups'
+
+# From the web/monitoring server, as jambonz_app (password: common/JAMBONES_MYSQL_PASSWORD)
+mysql -h <Aurora writer endpoint> -u jambonz_app -p -e \
+  "SHOW VARIABLES LIKE 'max_connections'; SHOW GLOBAL STATUS WHERE Variable_name IN ('Threads_connected','Max_used_connections')"
+```
+
+The CloudWatch metric `DatabaseConnections` (namespace `AWS/RDS`, dimension
+`DBClusterIdentifier`) shows the count over time. An alarm at about 80% of
+`max_connections` gives warning before a scale-out fails.
 
 ## Scaling
 

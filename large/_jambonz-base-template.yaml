@@ -59,6 +59,7 @@ Metadata:
           - MySQLUsername
           - AuroraDBMinCapacity
           - AuroraDBMaxCapacity
+          - DatabaseMaxConnections
           - ElastiCacheNodeType
       - Label:
           default: "Networking - defaults suit most deployments"
@@ -279,6 +280,12 @@ Parameters:
       - 32
       - 64
       - 128
+  DatabaseMaxConnections:
+    Description: "max_connections on the Aurora instance. Every jambonz process holds its own MySQL pools and keeps them open, so the need grows with the number of servers: see 'Database connections' in the large README. The default covers the Auto Scaling groups at their maximum sizes on the default instance types. Can be changed on a running stack without a reboot."
+    Type: Number
+    Default: 1200
+    MinValue: 100
+    MaxValue: 16000
   AllowedSshCidr:
     Description: "REQUIRED unless EnableSessionManager is true - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet. With EnableSessionManager true it may be left blank, and no SSH rule is created."
     Type: String
@@ -1771,7 +1778,12 @@ Resources:
       Description: Custom parameter group for Aurora MySQL instance
       Family: aurora-mysql8.0
       Parameters:
-        max_connections: 500
+        # Set explicitly: AWS's Serverless v2 default follows the max ACU (135 at 4 ACU,
+        # 1000 at 8 ACU), so it is far too low at small max ACU and moves whenever
+        # AuroraDBMaxCapacity does. With one instance the reader and
+        # writer endpoints are the same instance, so every pool counts against this limit.
+        # See "Database connections" in the large README.
+        max_connections: !Ref DatabaseMaxConnections
       Tags:
         - Key: Name
           Value: !Sub '${AWS::StackName}-instance-parameter-group'
