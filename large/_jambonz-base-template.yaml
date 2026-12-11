@@ -1750,6 +1750,7 @@ Resources:
     # exists minutes before its instance accepts connections
     DependsOn:
       - DatabaseInstance
+      - DatabaseReaderInstance
       - SsmSecrets
     Properties:
       AutoScalingGroupName: !Sub "${AWS::StackName}-recording-asg"
@@ -2637,6 +2638,7 @@ Resources:
     Type: AWS::AutoScaling::AutoScalingGroup
     DependsOn:
       - DatabaseInstance 
+      - DatabaseReaderInstance
       - ElastiCacheReplicationGroup
       - SbcSipEIP1
       - SsmSecrets
@@ -2930,6 +2932,7 @@ Resources:
     Type: AWS::AutoScaling::AutoScalingGroup
     DependsOn:
       - DatabaseInstance 
+      - DatabaseReaderInstance
       - ElastiCacheReplicationGroup
       - SsmSecrets
     Properties:

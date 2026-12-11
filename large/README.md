@@ -722,6 +722,12 @@ aws rds describe-db-instances --region $REGION \
 If they share a zone, the cluster still fails over when an instance fails, but not when the
 whole zone does.
 
+**Adding the reader to an existing stack does not move connections that are already open.**
+The jambonz processes keep their database connections for as long as they run, and until the
+reader was available the reader endpoint led to the writer. Reads move to the reader only as
+the SIP, feature and recording processes restart or their instances are replaced. On a new
+stack this does not arise: those Auto Scaling groups wait for the reader before they launch.
+
 ## Scaling
 
 **Each SIP and RTP server needs its own Elastic IP.** Carriers and customers allow-list these
