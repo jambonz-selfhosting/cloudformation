@@ -279,7 +279,7 @@ path to it.
 | SIP capture, HEP (monitoring server) | 9060/udp | SIP and RTP servers |
 | SIP capture retrieval, Grafana, jaeger-query (monitoring server) | 9080, 3010, 16686 | web servers |
 | jaeger-collector OTLP (monitoring server) | 4318 | feature servers |
-| Feature server HTTP | 3000-3009 | web servers, and the other feature servers (conference start notifications) |
+| Feature server HTTP | 3000-3009 | web servers, and the other feature servers (conference and queue handoffs) |
 | Feature server SIP | 5060 tcp and udp | SIP servers |
 | Feature server RTP | 16000-32000/udp | RTP servers |
 | SIP server SIP, from inside | 5060 tcp and udp | feature servers and the other SIP servers; udp only from the RTP servers |

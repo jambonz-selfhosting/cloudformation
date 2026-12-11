@@ -252,7 +252,7 @@ path to it.
 | SIP capture, HEP (web/monitoring server) | 9060/udp | SBC servers |
 | jaeger-collector OTLP (web/monitoring server) | 4318 | feature servers |
 | API server (web/monitoring server) | 3000 | feature servers |
-| Feature server HTTP | 3000-3009 | web/monitoring server, and the other feature servers (conference start notifications) |
+| Feature server HTTP | 3000-3009 | web/monitoring server, and the other feature servers (conference and queue handoffs) |
 | Feature server SIP | 5060 tcp and udp | SBC servers |
 | Feature server RTP | 16000-32000/udp | SBC servers |
 | SBC SIP, from inside | 5060 tcp and udp | feature servers and the other SBC servers |
