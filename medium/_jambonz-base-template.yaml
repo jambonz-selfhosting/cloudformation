@@ -1240,6 +1240,19 @@ Resources:
       SourceSecurityGroupId: !Ref WebMonitoringSecurityGroup
       Description: HTTP from the api-server (createCall and live call control)
 
+  # A conference that starts on one feature server tells the feature servers holding its
+  # waiting participants to join (POST /v1/conference/:callSid). Without this rule that
+  # request times out and the waiting call is never joined.
+  FeatureServerHttpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3009
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: Conference start notifications between feature servers
+
   FeatureServerSipTcpFromSbc:
     Type: AWS::EC2::SecurityGroupIngress
     Properties:
