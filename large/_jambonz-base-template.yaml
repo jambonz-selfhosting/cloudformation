@@ -1421,6 +1421,20 @@ Resources:
       SourceSecurityGroupId: !Ref WebserverSecurityGroup
       Description: createCall and other REST requests from the api-server
 
+  # Feature servers call each other over HTTP to hand off calls: conference start
+  # notifications (/v1/conference) and queue bridging (/v1/enqueue, /v1/dequeue).
+  # Without this rule those requests time out and the waiting call is never joined
+  # or bridged.
+  FeatureServerHttpFromFeatureServer:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref FeatureServerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3009
+      SourceSecurityGroupId: !Ref FeatureServerSecurityGroup
+      Description: Conference and queue handoffs between feature servers
+
   FeatureServerSipTcpFromSip:
     Type: AWS::EC2::SecurityGroupIngress
     Properties:
