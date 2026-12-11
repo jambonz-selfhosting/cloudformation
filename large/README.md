@@ -15,7 +15,8 @@ The large deployment creates:
 - **Feature Server Auto Scaling Group** - Runs jambonz application logic with FreeSWITCH
 - **Web Server** - Hosts the portal, API, and public apps. Either a single instance with an Elastic IP, or an Auto Scaling group (1-4 instances) behind an internet-facing ALB - see [Web server deployment](#web-server-deployment)
 - **Monitoring Server** - Hosts Grafana, Homer, Jaeger, InfluxDB, and Cassandra
-- **Aurora Serverless v2** - MySQL database cluster
+- **Aurora Serverless v2** - MySQL database cluster: a writer and a reader (two instances, so
+  twice the cost of one) - see [Database high availability](#database-high-availability)
 - **ElastiCache** - Redis for caching and pub/sub: a primary and a replica in two availability zones,
   with automatic failover (two nodes, so twice the cost of one)
 - **Recording Cluster** - Auto-scaling recording servers behind an internal ALB (always deployed)
@@ -41,6 +42,7 @@ The large deployment creates:
 | `InstanceTypeSbcSip` | EC2 instance type for SBC SIP servers | c5n.xlarge |
 | `InstanceTypeSbcRtp` | EC2 instance type for SBC RTP servers | c5n.xlarge |
 | `InstanceTypeFeatureServer` | EC2 instance type for Feature servers | c5n.xlarge |
+| `FeatureServerMaxSize` | Maximum size of the Feature Server Auto Scaling group; raise `DatabaseMaxConnections` with it | 8 |
 | `InstanceTypeWebserver` | EC2 instance type for Web server | c5n.xlarge |
 | `InstanceTypeMonitoringServer` | EC2 instance type for Monitoring server | c5n.xlarge |
 | `RecordingInstanceType` | EC2 instance type for Recording servers | t2.xlarge |
@@ -48,6 +50,7 @@ The large deployment creates:
 | `AuroraDBMinCapacity` | Aurora Serverless min ACU | 0.5 |
 | `AuroraDBMaxCapacity` | Aurora Serverless max ACU | 8 |
 | `DatabaseMaxConnections` | `max_connections` on the Aurora instance; see [Database connections](#database-connections) | 1200 |
+| `ApiCallCreateRateLimit` | Calls one account or API key may create through the REST API per minute; over the limit the API answers 429 | 4000 |
 | `AllowedSshCidr` | **Required** unless `EnableSessionManager` is true, when it may be blank (no SSH rule is created). CIDR allowed to SSH to the instances: your admin IP as `x.x.x.x/32`, or your VPN range | (none) |
 | `EnableSessionManager` | Reach the servers through AWS Systems Manager Session Manager. See [Session Manager access](#session-manager-access) | false |
 | `PrivateSubnets` | Put every tier that does not face the internet in private subnets. See [Private subnets](#private-subnets) | false |
@@ -629,10 +632,11 @@ ever be, not for today.
 
 **Where the connections come from.** Every jambonz process opens its own MySQL pools. A
 pool opens connections only as queries need them, but it keeps every connection it has
-opened, so under load each pool sits at its limit. The stack has a single Aurora instance:
-its reader endpoint and writer endpoint are the same instance, so reader pools and writer
-pools all count against the one limit. Processes that run "one per vCPU" scale with the
-instance type.
+opened, so under load each pool sits at its limit. The limit applies to each Aurora instance
+separately: reader pools connect to the reader and writer pools to the writer. Size it for
+all of them together all the same, because when the reader is down or being replaced the
+reader endpoint connects to the writer, and every pool then counts against the one limit.
+Processes that run "one per vCPU" scale with the instance type.
 
 Connections per server, on the default 4-vCPU instance types:
 
@@ -649,8 +653,8 @@ At the smallest size (one of each, single web server) that is about 275. At the 
 groups' maximums (4 SIP servers, 8 feature servers, 8 recording servers) it is
 4 × 105 + 8 × 40 + 8 × 10 = 820, plus the web tier: 120 for `single-instance`, or 4 × 60 = 240
 for `autoscaling-alb` at 4 web servers. That is 940 to 1,060. The default
-`DatabaseMaxConnections` of 1200 covers it. If you raise an Auto Scaling group's maximum or
-choose larger instance types, recompute with the formulas and raise `DatabaseMaxConnections`
+`DatabaseMaxConnections` of 1200 covers it. If you raise an Auto Scaling group's maximum (the
+feature servers' is the `FeatureServerMaxSize` parameter) or choose larger instance types, recompute with the formulas and raise `DatabaseMaxConnections`
 to match.
 
 Add headroom on top of the total for admin sessions and for servers that are briefly doubled
@@ -695,6 +699,29 @@ The CloudWatch metric `DatabaseConnections` (namespace `AWS/RDS`, dimension
 `DBClusterIdentifier`) shows the count over time. An alarm at about 80% of
 `max_connections` gives warning before a scale-out fails.
 
+## Database high availability
+
+The Aurora cluster has two Serverless v2 instances: a writer and a reader. The SIP, feature
+and recording servers read through the cluster's reader endpoint, so their queries are served
+by the reader; `inbound` and `sbc-sip-sidecar` write through the writer endpoint, and the web
+servers use the writer for everything. If the writer fails, Aurora promotes the reader, and
+both endpoints follow. The reader is in the same promotion tier as the writer, so its capacity
+tracks the writer's and it can take over at full load. Expect roughly twice the database
+compute cost of a single instance.
+
+The template does not choose the instances' availability zones; Aurora does. After the first
+deploy, and after adding the reader to an existing stack, check that the two are in different
+zones:
+
+```bash
+aws rds describe-db-instances --region $REGION \
+  --filters Name=db-cluster-id,Values=$STACK-aurora-mysql-cluster \
+  --query 'DBInstances[].[DBInstanceIdentifier,AvailabilityZone]' --output table
+```
+
+If they share a zone, the cluster still fails over when an instance fails, but not when the
+whole zone does.
+
 ## Scaling
 
 **Each SIP and RTP server needs its own Elastic IP.** Carriers and customers allow-list these
@@ -711,6 +738,11 @@ Use `<stack-name>-sbc-sip` for a SIP server and `<stack-name>-sbc-rtp` for an RT
 publish the new address to your carriers and customers. A new SIP server that finds no free EIP
 waits, out of service, until one is free. A new RTP server in that state marks itself unhealthy
 and is replaced, again and again, until one is free.
+
+The SIP and RTP servers share one spread placement group, so that no two of them run on the
+same hardware. AWS allows 7 running instances per availability zone in a spread group, which
+the two tiers' maximums (4 + 4 across two zones) stay within. The feature servers are not in
+the group, so their Auto Scaling group's maximum can be raised without meeting that limit.
 
 The SBC SIP, SBC RTP, and Feature Server Auto Scaling Groups can be scaled manually or configured with scaling policies:
 

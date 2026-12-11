@@ -49,6 +49,7 @@ Metadata:
           - InstanceTypeSbcSip
           - InstanceTypeSbcRtp
           - InstanceTypeFeatureServer
+          - FeatureServerMaxSize
           - InstanceTypeWebserver
           - InstanceTypeMonitoringServer
           - RecordingInstanceType
@@ -60,6 +61,7 @@ Metadata:
           - AuroraDBMinCapacity
           - AuroraDBMaxCapacity
           - DatabaseMaxConnections
+          - ApiCallCreateRateLimit
           - ElastiCacheNodeType
       - Label:
           default: "Networking - defaults suit most deployments"
@@ -286,6 +288,17 @@ Parameters:
     Default: 1200
     MinValue: 100
     MaxValue: 16000
+  FeatureServerMaxSize:
+    Description: "Maximum size of the Feature Server Auto Scaling group. Each feature server holds database connections, so when you raise this, raise DatabaseMaxConnections to match: see 'Database connections' in the large README."
+    Type: Number
+    Default: 8
+    MinValue: 1
+    MaxValue: 100
+  ApiCallCreateRateLimit:
+    Description: "Calls one account or API key may create through the REST API per minute (RATE_LIMIT_CALL_CREATE_PER_MIN on the api-server). Requests over the limit get 429. Raise it for accounts that run large outbound campaigns."
+    Type: Number
+    Default: 4000
+    MinValue: 1
   AllowedSshCidr:
     Description: "REQUIRED unless EnableSessionManager is true - source CIDR allowed to SSH to the instances: your admin IP as x.x.x.x/32, or your VPN range. 0.0.0.0/0 opens SSH to the whole internet. With EnableSessionManager true it may be left blank, and no SSH rule is created."
     Type: String
@@ -1780,8 +1793,9 @@ Resources:
       Parameters:
         # Set explicitly: AWS's Serverless v2 default follows the max ACU (135 at 4 ACU,
         # 1000 at 8 ACU), so it is far too low at small max ACU and moves whenever
-        # AuroraDBMaxCapacity does. With one instance the reader and
-        # writer endpoints are the same instance, so every pool counts against this limit.
+        # AuroraDBMaxCapacity does. The limit is per instance, and both instances use
+        # this group. Size it for every pool on one instance: when the reader is down,
+        # the reader endpoint falls back to the writer.
         # See "Database connections" in the large README.
         max_connections: !Ref DatabaseMaxConnections
       Tags:
@@ -1862,6 +1876,27 @@ Resources:
       Tags:
         - Key: Name
           Value: !Sub '${AWS::StackName}-aurora-instance'
+
+  # Reader, and the failover target. The SIP, feature and recording servers read through
+  # the cluster reader endpoint, which serves from this instance; without it that endpoint
+  # is the writer. DependsOn makes the first instance the writer. PromotionTier 1 (the
+  # writer's default too) makes this instance scale with the writer, so it can take over
+  # at full capacity. No AvailabilityZone is set: Aurora chooses, and an instance's zone
+  # cannot be changed later without interruption. Check it after the first deploy: see
+  # "Database high availability" in the large README.
+  DatabaseReaderInstance:
+    Type: AWS::RDS::DBInstance
+    DependsOn: DatabaseInstance
+    Properties:
+      DBClusterIdentifier: !Ref DatabaseCluster
+      DBInstanceClass: db.serverless
+      Engine: aurora-mysql
+      DBParameterGroupName: !Ref DatabaseParameterGroup
+      PubliclyAccessible: false
+      PromotionTier: 1
+      Tags:
+        - Key: Name
+          Value: !Sub '${AWS::StackName}-aurora-reader-instance'
 
 ###########################################
 #
@@ -2215,6 +2250,8 @@ Resources:
       Roles:
         - !Ref SbcSipIamRole
 
+  # SIP and RTP servers only. A spread group allows 7 running instances per
+  # availability zone; the two Auto Scaling groups total 8 across two zones.
   MyPlacementGroup:
     Type: AWS::EC2::PlacementGroup
     Properties:
@@ -2708,8 +2745,10 @@ Resources:
           - UseDefaultFeatureServerInstanceType
           - !FindInMap [ArchInstanceTypeDefaults, !Ref Architecture, FeatureServerDefault]
           - !Ref InstanceTypeFeatureServer
-        Placement:
-          GroupName: !Ref MyPlacementGroup
+        # Not in the spread placement group: it allows 7 running instances per
+        # availability zone, shared with the SIP and RTP servers, which caps a
+        # feature server fleet that is meant to scale out. The Auto Scaling group
+        # still balances the feature servers across the two zones.
         IamInstanceProfile:
           Name: !Ref FeatureServerInstanceProfile
         KeyName: !If [HasKeyName, !Ref KeyName, !Ref AWS::NoValue]
@@ -2899,7 +2938,7 @@ Resources:
         LaunchTemplateId: !Ref FeatureServerLaunchTemplate
         Version: !GetAtt FeatureServerLaunchTemplate.LatestVersionNumber
       MinSize: 0
-      MaxSize: 8
+      MaxSize: !Ref FeatureServerMaxSize
       DesiredCapacity: 1
       TerminationPolicies:
       - OldestInstance
@@ -3461,6 +3500,7 @@ Resources:
                     node_args: [],
                     env: {
                       JAMBONES_LOGLEVEL: 'info',
+                      RATE_LIMIT_CALL_CREATE_PER_MIN: ${ApiCallCreateRateLimit},
                       AWS_REGION: '${AWS_REGION}',
                       JAMBONES_MYSQL_REFRESH_TTL: ${DbCachingTTS},
                       JAMBONES_MYSQL_HOST: '${JAMBONES_MYSQL_HOST}',
