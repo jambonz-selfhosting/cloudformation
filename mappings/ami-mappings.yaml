@@ -1,6 +1,15 @@
-# AMI Mappings for jambonz CloudFormation templates
-# Update this file when publishing new AMIs - a GitHub Action will automatically
-# create a PR to update all CloudFormation templates.
+# ============================================================
+# WARNING: DO NOT USE THESE AMI IDS DIRECTLY!
+#
+# These are jambonz's public AMIs, and we delete them when newer releases
+# replace them. If your launch templates or stacks point at them, auto scaling
+# and instance replacement will stop working when that happens.
+#
+# Run ./generate-cf.sh instead. It copies the AMIs into your own AWS
+# account and generates a CloudFormation template that uses your copies.
+# ============================================================
+#
+# AMI mappings read by generate-cf.sh. Updated for each release.
 #
 # Structure: <size>.<region>.<arch>.<AmiType>
 #   arch is one of: amd64 (x86_64) or arm64 (Graviton).
