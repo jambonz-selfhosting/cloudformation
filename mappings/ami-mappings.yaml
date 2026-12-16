@@ -24,936 +24,936 @@
 mini:
   us-east-1:
     amd64:
-      MiniAmi: ami-09b98580e10eefa4d
+      MiniAmi: ami-0a9dc38fe276e151d
     arm64:
-      MiniAmi: ami-08d29e06002fb411d
+      MiniAmi: ami-070c4d755e3f4e1dd
   us-east-2:
     amd64:
-      MiniAmi: ami-0daa2d6f0bbee89ac
+      MiniAmi: ami-0ba530c2998554b4d
     arm64:
-      MiniAmi: ami-0e9d7a6c34b632603
+      MiniAmi: ami-0bcf40e44fb1d3ad7
   us-west-1:
     amd64:
-      MiniAmi: ami-0d0dcd3892b790488
+      MiniAmi: ami-0eedad33f6d6ae51b
     arm64:
-      MiniAmi: ami-0c88c167c0b0ca97a
+      MiniAmi: ami-08a5c2b59e6e67834
   us-west-2:
     amd64:
-      MiniAmi: ami-01650f40a1bad2cd8
+      MiniAmi: ami-0ef666b05d5f6af31
     arm64:
-      MiniAmi: ami-04b59ffc5580427e4
+      MiniAmi: ami-07920ad857511f03c
   ca-central-1:
     amd64:
-      MiniAmi: ami-08f035bfb47837065
+      MiniAmi: ami-01c9d259e8836165c
     arm64:
-      MiniAmi: ami-03e36180d5301125e
+      MiniAmi: ami-06452635019bb85be
   ca-west-1:
     amd64:
-      MiniAmi: ami-0236f7a360cd559d6
+      MiniAmi: ami-0edf0135490bf6be4
     arm64:
-      MiniAmi: ami-00b240ad9c65c6b7b
+      MiniAmi: ami-0434325c146520658
   sa-east-1:
     amd64:
-      MiniAmi: ami-00a7854d8ae7deecd
+      MiniAmi: ami-0dd0b69615035ca3e
     arm64:
-      MiniAmi: ami-024bcc0d0ee03deaa
+      MiniAmi: ami-0595559ead7c48bbd
   mx-central-1:
     amd64:
-      MiniAmi: ami-00f98cfa91a958500
+      MiniAmi: ami-0c4c0f0674f05f290
     arm64:
-      MiniAmi: ami-0404f368e9e5cbea6
+      MiniAmi: ami-0df622ba8c2310d5a
   eu-central-1:
     amd64:
-      MiniAmi: ami-0ce76071462700287
+      MiniAmi: ami-0c5e355922abdc61f
     arm64:
-      MiniAmi: ami-06d2f516c0f55f550
+      MiniAmi: ami-09a7fe925c0bf0e57
   eu-central-2:
     amd64:
-      MiniAmi: ami-024901447621ac2ae
+      MiniAmi: ami-0b7d999933e4371a2
     arm64:
-      MiniAmi: ami-0c296630741681630
+      MiniAmi: ami-010d901e1b780b596
   eu-west-1:
     amd64:
-      MiniAmi: ami-02ac42beb4537f989
+      MiniAmi: ami-056cc696e81a160b7
     arm64:
-      MiniAmi: ami-0efdd7250f5801ee3
+      MiniAmi: ami-0213f141f7c62c314
   eu-west-2:
     amd64:
-      MiniAmi: ami-05f40ff0f4f73c6a5
+      MiniAmi: ami-01e116269b1786efd
     arm64:
-      MiniAmi: ami-0f64dd73f28fe28a0
+      MiniAmi: ami-0a0e91a738b71453a
   eu-west-3:
     amd64:
-      MiniAmi: ami-002a9ff69ddc9baf5
+      MiniAmi: ami-09e69336c038e698e
     arm64:
-      MiniAmi: ami-06d92d71e775b4eee
+      MiniAmi: ami-079129276065450d5
   eu-north-1:
     amd64:
-      MiniAmi: ami-04b06e54da9a43510
+      MiniAmi: ami-02ee48b733c2e4180
     arm64:
-      MiniAmi: ami-0127dc0838e55ddf1
+      MiniAmi: ami-0da9cf22491fb11a3
   eu-south-1:
     amd64:
-      MiniAmi: ami-0f297fac8e9fe75d7
+      MiniAmi: ami-03cc37c1e877f7164
     arm64:
-      MiniAmi: ami-0d5fd96209c61c25b
+      MiniAmi: ami-053b8ccc8d5b35a95
   eu-south-2:
     amd64:
-      MiniAmi: ami-056cf2516107569d7
+      MiniAmi: ami-0e27fd276cb7d1743
     arm64:
-      MiniAmi: ami-0e9e32db311fd7357
+      MiniAmi: ami-075b3d257b3608cc1
   ap-south-1:
     amd64:
-      MiniAmi: ami-0bb3c561b0302655f
+      MiniAmi: ami-0d2c6055841cd8314
     arm64:
-      MiniAmi: ami-0a8dc0cb9a61bd4e7
+      MiniAmi: ami-095c01b4213f54c5c
   ap-south-2:
     amd64:
-      MiniAmi: ami-0fd86c865783d4550
+      MiniAmi: ami-093aaa777f0b50726
     arm64:
-      MiniAmi: ami-0620ab57efc8af2f5
+      MiniAmi: ami-039446e4415f2763d
   ap-east-1:
     amd64:
-      MiniAmi: ami-0ce42f8a6a4778055
+      MiniAmi: ami-071d6ec50a028ac84
     arm64:
-      MiniAmi: ami-0ca4c7026d3d923ec
+      MiniAmi: ami-07c47ecf5560dd224
   ap-east-2:
     amd64:
-      MiniAmi: ami-010a2ac500355fa4a
+      MiniAmi: ami-072c230dcc85233ad
     arm64:
-      MiniAmi: ami-0a0dab534a8cff293
+      MiniAmi: ami-067bb9b3c6841be47
   ap-southeast-1:
     amd64:
-      MiniAmi: ami-0fba302438a6d5b5f
+      MiniAmi: ami-08475837967e08aa1
     arm64:
-      MiniAmi: ami-038cb1ff8b86825a1
+      MiniAmi: ami-036276fba92b243fc
   ap-southeast-2:
     amd64:
-      MiniAmi: ami-0d419f1ba97d87c07
+      MiniAmi: ami-013ca03673385ad46
     arm64:
-      MiniAmi: ami-01a1674db302c6571
+      MiniAmi: ami-07379581c0c94f56c
   ap-southeast-3:
     amd64:
-      MiniAmi: ami-0e9dd63c5eaedb727
+      MiniAmi: ami-049deb51fb51ecc64
     arm64:
-      MiniAmi: ami-0483fd0accc41e8f8
+      MiniAmi: ami-0ee583b5f993b9270
   ap-southeast-4:
     amd64:
-      MiniAmi: ami-0e776ec6afffb80e7
+      MiniAmi: ami-093e0b5eba8059d08
     arm64:
-      MiniAmi: ami-0afd72f26ebff2eb1
+      MiniAmi: ami-0b419067555c0d42d
   ap-southeast-5:
     amd64:
-      MiniAmi: ami-0e6adb0f0c9fe2188
+      MiniAmi: ami-0fa8685c0e0eea26b
     arm64:
-      MiniAmi: ami-04a30a161fad723e8
+      MiniAmi: ami-0e9b04f055f09f55a
   ap-southeast-6:
     amd64:
-      MiniAmi: ami-0e3e6bb6b3321db7b
+      MiniAmi: ami-07347cd073cf2c491
     arm64:
-      MiniAmi: ami-063ff1cbec5b3825e
+      MiniAmi: ami-01289058ff32225c9
   ap-southeast-7:
     amd64:
-      MiniAmi: ami-03b7cecf0153a6474
+      MiniAmi: ami-0909a3fc6b7d7ef2f
     arm64:
-      MiniAmi: ami-05beb1ee0c2c06e44
+      MiniAmi: ami-0e54f594ed361f791
   ap-northeast-1:
     amd64:
-      MiniAmi: ami-0a68b3e12efb567a8
+      MiniAmi: ami-0572ea63aac4b17fb
     arm64:
-      MiniAmi: ami-0fdf3c485204b7444
+      MiniAmi: ami-04a12483f885a6aa3
   ap-northeast-2:
     amd64:
-      MiniAmi: ami-012bc06b60fbe3185
+      MiniAmi: ami-02d22590a63aec177
     arm64:
-      MiniAmi: ami-026d3fccb027e14b4
+      MiniAmi: ami-0d38b21adf03b053c
   ap-northeast-3:
     amd64:
-      MiniAmi: ami-0c509f3c10ce94155
+      MiniAmi: ami-0a072be8f8d809288
     arm64:
-      MiniAmi: ami-06e2cb166b438c246
+      MiniAmi: ami-07dc8c35b1e661cc1
 
 medium:
   us-east-1:
     amd64:
-      SbcAmi: ami-0808023c508fca6d2
-      FsAmi: ami-0a98066cd42afbd26
-      WebMonitoringAmi: ami-0e347984c8cea10aa
-      RecordingServerAmi: ami-00ce3ad4bd9df5904
+      SbcAmi: ami-0d7cc23787ff68261
+      FsAmi: ami-0357165c5f4fd0918
+      WebMonitoringAmi: ami-062f9dd5091631334
+      RecordingServerAmi: ami-08df07e38616bf25b
     arm64:
-      SbcAmi: ami-04d8a902c87101e4a
-      FsAmi: ami-0bee3f2156e2db11e
-      WebMonitoringAmi: ami-02344bc6b1cd3d295
-      RecordingServerAmi: ami-0b88454847d75708a
+      SbcAmi: ami-0a74cda35948afbb3
+      FsAmi: ami-0484f1ea549194883
+      WebMonitoringAmi: ami-0d7f52680caa8e6b3
+      RecordingServerAmi: ami-01fe81a704452e589
   us-east-2:
     amd64:
-      SbcAmi: ami-0f92909e58e3a78e6
-      FsAmi: ami-0564cd8b163d5ff0d
-      WebMonitoringAmi: ami-0f3b53f405dbe6bfb
-      RecordingServerAmi: ami-0128b0276b71044eb
+      SbcAmi: ami-02cb2a22e4facb12c
+      FsAmi: ami-0360888be0cc1b0e8
+      WebMonitoringAmi: ami-01c58743564b898a3
+      RecordingServerAmi: ami-04f309e502f69a6c3
     arm64:
-      SbcAmi: ami-0f7e7ce321c714837
-      FsAmi: ami-0c705a558cd58751b
-      WebMonitoringAmi: ami-056c736a4365847e1
-      RecordingServerAmi: ami-0ca50e59630e021bf
+      SbcAmi: ami-0bf47adaf917e1e61
+      FsAmi: ami-005d0b1529942f3aa
+      WebMonitoringAmi: ami-0f07a50ad4ac544b5
+      RecordingServerAmi: ami-01f7bf713bc3dd120
   us-west-1:
     amd64:
-      SbcAmi: ami-0e14d9c21c2cecaf5
-      FsAmi: ami-025cff4cccdab29a1
-      WebMonitoringAmi: ami-0becf3b271312e545
-      RecordingServerAmi: ami-0e990cdcf16e4b96c
+      SbcAmi: ami-0f7daa2f482a6e1fa
+      FsAmi: ami-0427c4d57ea5b5ebc
+      WebMonitoringAmi: ami-0c457f433b6460ed0
+      RecordingServerAmi: ami-055af486be73f9904
     arm64:
-      SbcAmi: ami-031e849563b4259ed
-      FsAmi: ami-0a61adba1a015a450
-      WebMonitoringAmi: ami-040d474c4c984dc61
-      RecordingServerAmi: ami-0e77a3c10d297d0d4
+      SbcAmi: ami-01afa4c4d979336d1
+      FsAmi: ami-040ad1daea3b0ad6f
+      WebMonitoringAmi: ami-0bcb191a49bd19702
+      RecordingServerAmi: ami-01b708f60eff3337e
   us-west-2:
     amd64:
-      SbcAmi: ami-01d90447c6dcca873
-      FsAmi: ami-0879e1c10e82e7074
-      WebMonitoringAmi: ami-0748c9c8629ae3fce
-      RecordingServerAmi: ami-079e56dec0d34e198
+      SbcAmi: ami-0f23602abd8eba1a5
+      FsAmi: ami-0f8d51e3d345a9819
+      WebMonitoringAmi: ami-032c0901a28c6c771
+      RecordingServerAmi: ami-037778cb5088b7300
     arm64:
-      SbcAmi: ami-0124d529882a7476a
-      FsAmi: ami-09905cf8e2cd5a7b3
-      WebMonitoringAmi: ami-00de9f29bd18c32b6
-      RecordingServerAmi: ami-0fcbe40f0625550bc
+      SbcAmi: ami-05a0b62617cfdd30a
+      FsAmi: ami-0ddb0a2624bea0c22
+      WebMonitoringAmi: ami-0b42d354ea58531b5
+      RecordingServerAmi: ami-0bc9faa7d7b3bdb0b
   ca-central-1:
     amd64:
-      SbcAmi: ami-05f89d0774bfe6359
-      FsAmi: ami-023cfbeabe2a966f9
-      WebMonitoringAmi: ami-0555018379758403f
-      RecordingServerAmi: ami-044124505a57df9a4
+      SbcAmi: ami-0b5c07549ac00f6b9
+      FsAmi: ami-01ce54028632e7af9
+      WebMonitoringAmi: ami-053db4f6288a941e4
+      RecordingServerAmi: ami-03dd1316b06090e2a
     arm64:
-      SbcAmi: ami-0b77074022303c400
-      FsAmi: ami-05c8c51ccbd99d661
-      WebMonitoringAmi: ami-04c73cc1c364ee765
-      RecordingServerAmi: ami-002f4574e91e47956
+      SbcAmi: ami-02b52d3c8548b22ea
+      FsAmi: ami-0e3a93424735118bc
+      WebMonitoringAmi: ami-0beb20c2a91cbc049
+      RecordingServerAmi: ami-0eb01f4ab3916c7b3
   ca-west-1:
     amd64:
-      SbcAmi: ami-0d146c501ac93d706
-      FsAmi: ami-0246eb2395adc281a
-      WebMonitoringAmi: ami-0cf63b65ab7615620
-      RecordingServerAmi: ami-00dbd887b7f27522b
+      SbcAmi: ami-0aab817ccd525cd2a
+      FsAmi: ami-0f4dbc332048d0c3c
+      WebMonitoringAmi: ami-0d41a57efd8270fac
+      RecordingServerAmi: ami-06144b8426b491c9f
     arm64:
-      SbcAmi: ami-065bd5a17dede1611
-      FsAmi: ami-02f68e7af2f674560
-      WebMonitoringAmi: ami-05d2d9d115016564b
-      RecordingServerAmi: ami-0088e8680c12d3db7
+      SbcAmi: ami-0136de81440127f1d
+      FsAmi: ami-0b1ade758107d2fb3
+      WebMonitoringAmi: ami-0fff22c30d943fc87
+      RecordingServerAmi: ami-05ec4c1f351f82f8d
   sa-east-1:
     amd64:
-      SbcAmi: ami-06675fbcc62afdde0
-      FsAmi: ami-06c65afae2325d08f
-      WebMonitoringAmi: ami-0a08c29b137b78d37
-      RecordingServerAmi: ami-0a8ba1f9d823a60ae
+      SbcAmi: ami-09db0c13eeb7f5e53
+      FsAmi: ami-0ed35a0b8c101f30e
+      WebMonitoringAmi: ami-0cc98c629aea99e50
+      RecordingServerAmi: ami-086abb7d068fc0ebb
     arm64:
-      SbcAmi: ami-01f10ab3a7bb9b02c
-      FsAmi: ami-0c01d2ae8af4066f9
-      WebMonitoringAmi: ami-0e18faa03d7ecd9a1
-      RecordingServerAmi: ami-06c7c8b300d61260f
+      SbcAmi: ami-0b77eebd0c1c32257
+      FsAmi: ami-056741619063cdfea
+      WebMonitoringAmi: ami-072ea9c45f00e0b6c
+      RecordingServerAmi: ami-0a8d24d11e8ffad67
   mx-central-1:
     amd64:
-      SbcAmi: ami-097299598175219f1
-      FsAmi: ami-007d0832c369d4e49
-      WebMonitoringAmi: ami-051b99d93bb242b59
-      RecordingServerAmi: ami-050ad58a13d22dbfc
+      SbcAmi: ami-05aefa7293dc27531
+      FsAmi: ami-05382dba722604c43
+      WebMonitoringAmi: ami-0e5a47dc68adf063a
+      RecordingServerAmi: ami-0ce7c984d77095656
     arm64:
-      SbcAmi: ami-0315dee2c25fb95be
-      FsAmi: ami-0f64b108b511bc121
-      WebMonitoringAmi: ami-0c755a4fc09d43bb3
-      RecordingServerAmi: ami-0b3f750e0bdf98513
+      SbcAmi: ami-029f324f519d3dc52
+      FsAmi: ami-0e29355c668c85eab
+      WebMonitoringAmi: ami-059972e9d29f707b0
+      RecordingServerAmi: ami-0e2c8b48ad45e43cd
   eu-central-1:
     amd64:
-      SbcAmi: ami-0fc3834a1830bc858
-      FsAmi: ami-013e344a2337f57df
-      WebMonitoringAmi: ami-018bc62dfe0fe12b8
-      RecordingServerAmi: ami-017a8f557bdd8ca70
+      SbcAmi: ami-0c545ecf17c0f3e14
+      FsAmi: ami-0e99b0efd8239c1bf
+      WebMonitoringAmi: ami-0f42628822671d6ea
+      RecordingServerAmi: ami-06c336890febc6c93
     arm64:
-      SbcAmi: ami-092dde26f869d7cb3
-      FsAmi: ami-0c7fd7426dee351fe
-      WebMonitoringAmi: ami-04a882de570bad343
-      RecordingServerAmi: ami-099601de1bae0ea8a
+      SbcAmi: ami-05c93fa581c51e3e0
+      FsAmi: ami-01ad2ee47dd14c7bc
+      WebMonitoringAmi: ami-0273fb23bdea0349e
+      RecordingServerAmi: ami-0742ac573780681e5
   eu-central-2:
     amd64:
-      SbcAmi: ami-01ab464ab2dc9e3d2
-      FsAmi: ami-0dcee5e7797e961c5
-      WebMonitoringAmi: ami-0cf70badd36f46ad8
-      RecordingServerAmi: ami-0f665e15ab387d0e4
+      SbcAmi: ami-0ab5cd420df33f5f3
+      FsAmi: ami-0cdf57f6df7897100
+      WebMonitoringAmi: ami-0389640f6ee2c1c8a
+      RecordingServerAmi: ami-008fd2c4fa802201d
     arm64:
-      SbcAmi: ami-0323e119031508d85
-      FsAmi: ami-0ad31bfe7dd549174
-      WebMonitoringAmi: ami-042af81635e407b25
-      RecordingServerAmi: ami-082ae8a05bf0222be
+      SbcAmi: ami-0a8cde41d9e3bfd52
+      FsAmi: ami-05a7358569b66edc7
+      WebMonitoringAmi: ami-01b3799d256a52edd
+      RecordingServerAmi: ami-09df0ddf1ab453747
   eu-west-1:
     amd64:
-      SbcAmi: ami-02e3e31d7dc73abfb
-      FsAmi: ami-037dcef0a1c6707c9
-      WebMonitoringAmi: ami-0c4c295406043369a
-      RecordingServerAmi: ami-00c2c17495c15aab8
+      SbcAmi: ami-051079c71ce536469
+      FsAmi: ami-03b86559f4c834328
+      WebMonitoringAmi: ami-0ba64731b2374aa3f
+      RecordingServerAmi: ami-0f1edfe9cec177f4f
     arm64:
-      SbcAmi: ami-0182283301be63ecc
-      FsAmi: ami-035b540373940776e
-      WebMonitoringAmi: ami-018260ac156d9f7d2
-      RecordingServerAmi: ami-012ff12767d63e8c7
+      SbcAmi: ami-07f5d1dadc803ee38
+      FsAmi: ami-031f8eb0c6c5118a4
+      WebMonitoringAmi: ami-033c7d65da4ed635a
+      RecordingServerAmi: ami-0a39f7ae6c21fc128
   eu-west-2:
     amd64:
-      SbcAmi: ami-079ca090d15a12ced
-      FsAmi: ami-0ab08576fa74918ff
-      WebMonitoringAmi: ami-0885b834c172a6e5f
-      RecordingServerAmi: ami-06bdc6e061750317f
+      SbcAmi: ami-0c74c69c1c5241aff
+      FsAmi: ami-06d400a63c2309b97
+      WebMonitoringAmi: ami-0f4c668e9fe30318f
+      RecordingServerAmi: ami-04f0312786d15243a
     arm64:
-      SbcAmi: ami-0e3dae45fd9cacb7f
-      FsAmi: ami-00955abe1df7ff7a1
-      WebMonitoringAmi: ami-0a649f929ed2d5cfe
-      RecordingServerAmi: ami-0ed00188cdfc96e9c
+      SbcAmi: ami-005bb4aa0a05fd116
+      FsAmi: ami-0e614f3d3447f7867
+      WebMonitoringAmi: ami-03b9cd693af094ba3
+      RecordingServerAmi: ami-0c6ceaa186fef6751
   eu-west-3:
     amd64:
-      SbcAmi: ami-019faf6cb72390800
-      FsAmi: ami-091f15803916d83bb
-      WebMonitoringAmi: ami-08f49495510683b43
-      RecordingServerAmi: ami-0f54c5123d5193502
+      SbcAmi: ami-03ca1997dbc414d08
+      FsAmi: ami-05fb71528acd331e5
+      WebMonitoringAmi: ami-0b85a79753fc4fb32
+      RecordingServerAmi: ami-0864f244c9e9fa343
     arm64:
-      SbcAmi: ami-0ed0ba7dfa00128eb
-      FsAmi: ami-0900def301a8f559f
-      WebMonitoringAmi: ami-0617f8c95e9869bad
-      RecordingServerAmi: ami-071297b1e19921187
+      SbcAmi: ami-00ac818ad9d8d3c4d
+      FsAmi: ami-085743c05cb8397af
+      WebMonitoringAmi: ami-012f9a5cf394c4f6d
+      RecordingServerAmi: ami-0f4fd3c1cc39dd75d
   eu-north-1:
     amd64:
-      SbcAmi: ami-0196aadd34ce9ada5
-      FsAmi: ami-01ff4d81068901603
-      WebMonitoringAmi: ami-0905892e8887084da
-      RecordingServerAmi: ami-05cc41fb704b91043
+      SbcAmi: ami-0013514ab3215689c
+      FsAmi: ami-0102f95f5254b2cea
+      WebMonitoringAmi: ami-01ff4950332ebf046
+      RecordingServerAmi: ami-04b1d9e6c48e82678
     arm64:
-      SbcAmi: ami-0bfbe68377f0538e6
-      FsAmi: ami-00cfc8c770409b71e
-      WebMonitoringAmi: ami-04340bce2604ae431
-      RecordingServerAmi: ami-04be99f9407cfa541
+      SbcAmi: ami-0aa6570f3df3bfdf6
+      FsAmi: ami-03197304f4e51ad8c
+      WebMonitoringAmi: ami-029759850c39620ec
+      RecordingServerAmi: ami-013c5729037c4d5d6
   eu-south-1:
     amd64:
-      SbcAmi: ami-0ec888d65ebe42999
-      FsAmi: ami-023d7247325660204
-      WebMonitoringAmi: ami-088e0662156735a91
-      RecordingServerAmi: ami-09615d9ec87de000c
+      SbcAmi: ami-07d2bd079510bd004
+      FsAmi: ami-0cdca83b9771e1642
+      WebMonitoringAmi: ami-048c7df28e7e4dc60
+      RecordingServerAmi: ami-06674aed907a9da72
     arm64:
-      SbcAmi: ami-0597e3648635c9b88
-      FsAmi: ami-0bc275d88a03617a6
-      WebMonitoringAmi: ami-00c0a53028243c66c
-      RecordingServerAmi: ami-0be8fc206058f4b86
+      SbcAmi: ami-01d65fa614d7a290c
+      FsAmi: ami-0b4957fbe5e4b3953
+      WebMonitoringAmi: ami-0fc1328716308a202
+      RecordingServerAmi: ami-0877a65756db24580
   eu-south-2:
     amd64:
-      SbcAmi: ami-007a78594d30cf6e5
-      FsAmi: ami-0d65fa50e5f580709
-      WebMonitoringAmi: ami-02b8e0a391770e957
-      RecordingServerAmi: ami-0d3124585af0668b5
+      SbcAmi: ami-021c0645caf452c47
+      FsAmi: ami-0b2d667aebfaff57e
+      WebMonitoringAmi: ami-0fb683cc4a36eb5f5
+      RecordingServerAmi: ami-0cb0587e8c8d41e58
     arm64:
-      SbcAmi: ami-0daaabf51ed051aa9
-      FsAmi: ami-03ccd39fbfb2aba54
-      WebMonitoringAmi: ami-0a04a23d3addb6239
-      RecordingServerAmi: ami-0208197323deb7a40
+      SbcAmi: ami-0d46090d279119a34
+      FsAmi: ami-0eebc87e4c905c36d
+      WebMonitoringAmi: ami-0531e21185bd855d7
+      RecordingServerAmi: ami-0bea0aac862c44e3c
   ap-south-1:
     amd64:
-      SbcAmi: ami-0fe8a19920d824c9f
-      FsAmi: ami-0372d7a7c374d2349
-      WebMonitoringAmi: ami-0b802fa8a7778d726
-      RecordingServerAmi: ami-0ae932c2ee3598725
+      SbcAmi: ami-0265a7e6819307073
+      FsAmi: ami-07408049f3e1d36be
+      WebMonitoringAmi: ami-06b8bf23da173e7da
+      RecordingServerAmi: ami-043b4ce03df2aa3a4
     arm64:
-      SbcAmi: ami-088cd23687e2006a9
-      FsAmi: ami-02d5e70eb7317c97f
-      WebMonitoringAmi: ami-052190fcf7114971c
-      RecordingServerAmi: ami-0ac6ea4f154be35d3
+      SbcAmi: ami-0d623e36a114d06c1
+      FsAmi: ami-03adca8f9a4dd0d92
+      WebMonitoringAmi: ami-0d63fd972f12364c1
+      RecordingServerAmi: ami-0bfd0c50e2681b4d0
   ap-south-2:
     amd64:
-      SbcAmi: ami-0411ef9b9c90d0ddd
-      FsAmi: ami-03da54ba0b84e6ca8
-      WebMonitoringAmi: ami-07c87432057d162b1
-      RecordingServerAmi: ami-04c99e221ea3d7d6f
+      SbcAmi: ami-0ee61ba73faf23b77
+      FsAmi: ami-0d0cc37cbe4931477
+      WebMonitoringAmi: ami-0fcd1309250e561d0
+      RecordingServerAmi: ami-038fa5b2b5b9fb053
     arm64:
-      SbcAmi: ami-09aacf4b1f8201363
-      FsAmi: ami-0e340431e39c02a41
-      WebMonitoringAmi: ami-07ddaae82af100bbb
-      RecordingServerAmi: ami-0441404a1694ac871
+      SbcAmi: ami-03055d5db324fe9e7
+      FsAmi: ami-0c5cc1b626e0dab1e
+      WebMonitoringAmi: ami-06ec55705de8a0730
+      RecordingServerAmi: ami-0b7c570052767a8c4
   ap-east-1:
     amd64:
-      SbcAmi: ami-075937958e61a2853
-      FsAmi: ami-050c5fe9e4e6b3d79
-      WebMonitoringAmi: ami-0d52b849611716256
-      RecordingServerAmi: ami-085f6454def1c6458
+      SbcAmi: ami-080689835ec0d488a
+      FsAmi: ami-078869869eb51f145
+      WebMonitoringAmi: ami-01474423d63a28990
+      RecordingServerAmi: ami-03a7b7dba606785d8
     arm64:
-      SbcAmi: ami-0428d8ea4078809e4
-      FsAmi: ami-0032898543989ef0b
-      WebMonitoringAmi: ami-07ce5674345ae807a
-      RecordingServerAmi: ami-00dd1fac314339e99
+      SbcAmi: ami-08f2797ba24b853ec
+      FsAmi: ami-044249d9d665a7d7f
+      WebMonitoringAmi: ami-09b6485335412f1d5
+      RecordingServerAmi: ami-037695d037ffb0c26
   ap-east-2:
     amd64:
-      SbcAmi: ami-0095131fa37232cd1
-      FsAmi: ami-09c63746dc63191ea
-      WebMonitoringAmi: ami-0bb8ab5ad356aa5ea
-      RecordingServerAmi: ami-05bb4f4687ab370b9
+      SbcAmi: ami-037914486ed73b139
+      FsAmi: ami-01628878cfaa11734
+      WebMonitoringAmi: ami-00245669dee2c684b
+      RecordingServerAmi: ami-022eb256854556084
     arm64:
-      SbcAmi: ami-05e2a4aafb0ec7a56
-      FsAmi: ami-0a4c31e67614e6aa7
-      WebMonitoringAmi: ami-09a4cdab9fa2be294
-      RecordingServerAmi: ami-024012ed916507e48
+      SbcAmi: ami-0c7ac966463116e82
+      FsAmi: ami-08a2523c5a70e59ec
+      WebMonitoringAmi: ami-0255653fdb89b2b89
+      RecordingServerAmi: ami-0c4e93a3ef13afb9d
   ap-southeast-1:
     amd64:
-      SbcAmi: ami-0ef947912a2270001
-      FsAmi: ami-07b7bffb7c39bde34
-      WebMonitoringAmi: ami-0f6cfbd273cb35f84
-      RecordingServerAmi: ami-0065c45840653e7e9
+      SbcAmi: ami-07349e84043a29cef
+      FsAmi: ami-076635c8ee32f2810
+      WebMonitoringAmi: ami-08e5eb6b0a5cac69a
+      RecordingServerAmi: ami-00a5b734e1e85e859
     arm64:
-      SbcAmi: ami-08d1a03ee244a9d97
-      FsAmi: ami-04b753bd3570be58f
-      WebMonitoringAmi: ami-0bfa15f7a1bb99f6d
-      RecordingServerAmi: ami-0c5ea814c6dab1bab
+      SbcAmi: ami-0efe1d8fd1cd63b7c
+      FsAmi: ami-06563763c78218495
+      WebMonitoringAmi: ami-01752f8f26f8f1ee8
+      RecordingServerAmi: ami-0b0b5fac66784dc71
   ap-southeast-2:
     amd64:
-      SbcAmi: ami-043aa37b73ea0ba99
-      FsAmi: ami-05251d132ed94e6dd
-      WebMonitoringAmi: ami-0405c3c5145f1b03e
-      RecordingServerAmi: ami-0898c03f9cb962c15
+      SbcAmi: ami-0b8a6c48dec2c8dea
+      FsAmi: ami-01cd2c0ede46a2a5a
+      WebMonitoringAmi: ami-0018b396ce714ab6f
+      RecordingServerAmi: ami-03008dbd4280ad301
     arm64:
-      SbcAmi: ami-059d9243379a248d3
-      FsAmi: ami-059c2bdb97cb0264d
-      WebMonitoringAmi: ami-068aa08622b8c5db9
-      RecordingServerAmi: ami-0f593cb7b7e11bbaa
+      SbcAmi: ami-080cf7da6050d9de2
+      FsAmi: ami-02969e5a566ed095d
+      WebMonitoringAmi: ami-039315089d8bbb49a
+      RecordingServerAmi: ami-03d0f649ad46b5520
   ap-southeast-3:
     amd64:
-      SbcAmi: ami-07b672d6f2fe586a5
-      FsAmi: ami-045b11701bd7fa51d
-      WebMonitoringAmi: ami-05f3a4d4f009449ca
-      RecordingServerAmi: ami-07881c259b3688ae8
+      SbcAmi: ami-0348da8c8e1fe52bf
+      FsAmi: ami-06ca1e506ce8414aa
+      WebMonitoringAmi: ami-02bb597b33bf97277
+      RecordingServerAmi: ami-0b7f028f5196a7e75
     arm64:
-      SbcAmi: ami-0d65df3236a316f96
-      FsAmi: ami-0bf72428f50f34d36
-      WebMonitoringAmi: ami-06539e24d84f64193
-      RecordingServerAmi: ami-00e340019aa46dfcd
+      SbcAmi: ami-09edf62f279ff77d7
+      FsAmi: ami-069907a65332f64a2
+      WebMonitoringAmi: ami-01fd35a301c52d1e9
+      RecordingServerAmi: ami-0ec36d7c75a6ed0ff
   ap-southeast-4:
     amd64:
-      SbcAmi: ami-0e3a26e4042a68aac
-      FsAmi: ami-0d39d469019aca595
-      WebMonitoringAmi: ami-0b76cd270e63377d4
-      RecordingServerAmi: ami-0652a371b3c7b8ff1
+      SbcAmi: ami-0f8eff345232e4510
+      FsAmi: ami-01169d74a7980fd12
+      WebMonitoringAmi: ami-0fc4278f1da2b972e
+      RecordingServerAmi: ami-081c0840f187525f4
     arm64:
-      SbcAmi: ami-01bd5fbb6e8061dcb
-      FsAmi: ami-0bcd1bd3ec907c8f2
-      WebMonitoringAmi: ami-08aeb45c9c3764d5f
-      RecordingServerAmi: ami-09db8487d8453ce41
+      SbcAmi: ami-0f08f5181374a9beb
+      FsAmi: ami-0d734ff1bfe23a50e
+      WebMonitoringAmi: ami-05f3a2dab544ef4e5
+      RecordingServerAmi: ami-079c5100bda90a22c
   ap-southeast-5:
     amd64:
-      SbcAmi: ami-049cf8bcbf5067c4e
-      FsAmi: ami-01e3c72c87b1f605a
-      WebMonitoringAmi: ami-01666fc5c9b687599
-      RecordingServerAmi: ami-0c563876ec1633b79
+      SbcAmi: ami-0b9dfd4f57119c732
+      FsAmi: ami-0a5fd2a68c0875bb1
+      WebMonitoringAmi: ami-0bf0d7b0bf973f1d9
+      RecordingServerAmi: ami-05e7279ea4384f96d
     arm64:
-      SbcAmi: ami-0d0f9838eab28ed3a
-      FsAmi: ami-0cde1ad90171d5645
-      WebMonitoringAmi: ami-016dc58165541940a
-      RecordingServerAmi: ami-028cde35217b114bd
+      SbcAmi: ami-075021fe63cc9a804
+      FsAmi: ami-01744b5476098b50b
+      WebMonitoringAmi: ami-033f6568a2ab98519
+      RecordingServerAmi: ami-0375721f603047793
   ap-southeast-6:
     amd64:
-      SbcAmi: ami-0451ed206d056440a
-      FsAmi: ami-09170b87796f84442
-      WebMonitoringAmi: ami-054bb7a7e8fcbc8e2
-      RecordingServerAmi: ami-05f1e4292ad1c1fc1
+      SbcAmi: ami-039fb948e13d7b33b
+      FsAmi: ami-080c27f719f5222c6
+      WebMonitoringAmi: ami-0ec83552329624ce5
+      RecordingServerAmi: ami-099e1393e39de8df4
     arm64:
-      SbcAmi: ami-01eb6614f2bb1b72b
-      FsAmi: ami-0b5e69c30a150ac65
-      WebMonitoringAmi: ami-0ba62e7cae7bdad87
-      RecordingServerAmi: ami-09628ed019521a729
+      SbcAmi: ami-09bc8f58976cca778
+      FsAmi: ami-0ddbfff62fa537901
+      WebMonitoringAmi: ami-042e5cf96c0873c49
+      RecordingServerAmi: ami-06edc00e0e2a2d825
   ap-southeast-7:
     amd64:
-      SbcAmi: ami-0a7f2c1b65d90dcfd
-      FsAmi: ami-02a7bef95b179d7f3
-      WebMonitoringAmi: ami-0d477f6229444d13d
-      RecordingServerAmi: ami-0d9d468d6e923dbf4
+      SbcAmi: ami-033871412343d0de8
+      FsAmi: ami-00659e96b8d418eac
+      WebMonitoringAmi: ami-08eea44b891b00474
+      RecordingServerAmi: ami-038393f351cecde12
     arm64:
-      SbcAmi: ami-042a3a3458dd9f69d
-      FsAmi: ami-01832c900429582ab
-      WebMonitoringAmi: ami-0caaee049b82ce314
-      RecordingServerAmi: ami-0e4b87fd4e4b882a1
+      SbcAmi: ami-01e468a5874ac0124
+      FsAmi: ami-01ee210a75d194f7b
+      WebMonitoringAmi: ami-031b610cd946954c5
+      RecordingServerAmi: ami-0b1106033eeee7a43
   ap-northeast-1:
     amd64:
-      SbcAmi: ami-0216119930b1ef933
-      FsAmi: ami-0eb1d53322a1650c0
-      WebMonitoringAmi: ami-0d45d32a6a61964f9
-      RecordingServerAmi: ami-0bf506d5ef019f6a9
+      SbcAmi: ami-0738ef6a19e1d5577
+      FsAmi: ami-0338a5013cd25a295
+      WebMonitoringAmi: ami-0fc0c6bbf78d7a1fb
+      RecordingServerAmi: ami-07dba48a01fd01174
     arm64:
-      SbcAmi: ami-0a451eb65a962c367
-      FsAmi: ami-0282c36c54abd4293
-      WebMonitoringAmi: ami-029732cc5e9eb8d76
-      RecordingServerAmi: ami-070fdfd6505e8e8cc
+      SbcAmi: ami-0613ca8c0dcf8da6e
+      FsAmi: ami-08a9a5c86a8daacf8
+      WebMonitoringAmi: ami-0625475b82feb6e23
+      RecordingServerAmi: ami-01ddca85c0c1eb1c0
   ap-northeast-2:
     amd64:
-      SbcAmi: ami-0a19088bdc84f74ea
-      FsAmi: ami-0f857b19cb1c26497
-      WebMonitoringAmi: ami-0b99c16641cca4066
-      RecordingServerAmi: ami-0940fdc66246a9ce2
+      SbcAmi: ami-0da7ec455ef42227b
+      FsAmi: ami-0b09e529f8644cfa0
+      WebMonitoringAmi: ami-0baa64082daa85a25
+      RecordingServerAmi: ami-08bb482ba6a432469
     arm64:
-      SbcAmi: ami-012c0c111c8678071
-      FsAmi: ami-0b4a7634f069aa145
-      WebMonitoringAmi: ami-00819764c9ee38591
-      RecordingServerAmi: ami-039ee490bb65dd48f
+      SbcAmi: ami-008682a737f496c07
+      FsAmi: ami-00cbe2035e92dcbb3
+      WebMonitoringAmi: ami-024d111bd0b2fa4c6
+      RecordingServerAmi: ami-058c762f14c932c65
   ap-northeast-3:
     amd64:
-      SbcAmi: ami-07053f36c615879f5
-      FsAmi: ami-06846cb8ce4f890c9
-      WebMonitoringAmi: ami-0435ad3ca3b319188
-      RecordingServerAmi: ami-001952d3a0ea3107c
+      SbcAmi: ami-027b3aec44189f36f
+      FsAmi: ami-03b86bb2a3d37697c
+      WebMonitoringAmi: ami-0fea7ed8b0e5a9ce7
+      RecordingServerAmi: ami-0b71fe0a41ca602a1
     arm64:
-      SbcAmi: ami-0ef207bce05008800
-      FsAmi: ami-093173d1d31c33456
-      WebMonitoringAmi: ami-06985dbd635f135a1
-      RecordingServerAmi: ami-0461a3ef4633f5fa2
+      SbcAmi: ami-0ab5a22faf7802122
+      FsAmi: ami-0250c70dcaa632828
+      WebMonitoringAmi: ami-0c31b3c9516ec5ced
+      RecordingServerAmi: ami-03ee6735e29fa0069
 
 large:
   us-east-1:
     amd64:
-      SbcSipAmi: ami-09dc8f803e6e58677
-      SbcRtpAmi: ami-06fc4ad70698024b6
-      FsAmi: ami-0a98066cd42afbd26
-      WebserverAmi: ami-0207bf3abb5c025b4
-      MonitoringServerAmi: ami-002cb78986746ef44
-      RecordingServerAmi: ami-00ce3ad4bd9df5904
+      SbcSipAmi: ami-07e6a38a811711472
+      SbcRtpAmi: ami-0a98ad7f86338c3e9
+      FsAmi: ami-0357165c5f4fd0918
+      WebserverAmi: ami-0bcb8b7930bca2b1d
+      MonitoringServerAmi: ami-0f50759c23c0d4c2b
+      RecordingServerAmi: ami-08df07e38616bf25b
     arm64:
-      SbcSipAmi: ami-05591c425213c7522
-      SbcRtpAmi: ami-0e6e21e6c4fcf4a63
-      FsAmi: ami-0bee3f2156e2db11e
-      WebserverAmi: ami-04a333a86262e542b
-      MonitoringServerAmi: ami-09bd5c90d1ecf7787
-      RecordingServerAmi: ami-0b88454847d75708a
+      SbcSipAmi: ami-099ab63cdd2f9d5ee
+      SbcRtpAmi: ami-0f026134a903f8a44
+      FsAmi: ami-0484f1ea549194883
+      WebserverAmi: ami-0058d6b8318d63971
+      MonitoringServerAmi: ami-0c07697dd80456510
+      RecordingServerAmi: ami-01fe81a704452e589
   us-east-2:
     amd64:
-      SbcSipAmi: ami-090b0347f08cb3b9f
-      SbcRtpAmi: ami-0b4fd5cd8aea8e332
-      FsAmi: ami-0564cd8b163d5ff0d
-      WebserverAmi: ami-0690ed38f81e36f82
-      MonitoringServerAmi: ami-080da6b5301c64a3b
-      RecordingServerAmi: ami-0128b0276b71044eb
+      SbcSipAmi: ami-0c426ab90d1178b62
+      SbcRtpAmi: ami-077732641eb7ec557
+      FsAmi: ami-0360888be0cc1b0e8
+      WebserverAmi: ami-00a8309c76eb4ec40
+      MonitoringServerAmi: ami-001257c112664de47
+      RecordingServerAmi: ami-04f309e502f69a6c3
     arm64:
-      SbcSipAmi: ami-059d5c17367d08d36
-      SbcRtpAmi: ami-07a4b685efaf2da98
-      FsAmi: ami-0c705a558cd58751b
-      WebserverAmi: ami-0b622216878072d54
-      MonitoringServerAmi: ami-038a1f03232375a9e
-      RecordingServerAmi: ami-0ca50e59630e021bf
+      SbcSipAmi: ami-06db9cfd03846c5eb
+      SbcRtpAmi: ami-0f933d1d841af2752
+      FsAmi: ami-005d0b1529942f3aa
+      WebserverAmi: ami-0f655d92aa117f7bb
+      MonitoringServerAmi: ami-057b58b5a0f1df0db
+      RecordingServerAmi: ami-01f7bf713bc3dd120
   us-west-1:
     amd64:
-      SbcSipAmi: ami-0a9efdb632f0c4995
-      SbcRtpAmi: ami-0635c341111e3c89e
-      FsAmi: ami-025cff4cccdab29a1
-      WebserverAmi: ami-009af6dc8b9816001
-      MonitoringServerAmi: ami-0d5df7c4b2c5c0cd3
-      RecordingServerAmi: ami-0e990cdcf16e4b96c
+      SbcSipAmi: ami-08e68f388c5caa3f2
+      SbcRtpAmi: ami-0e580d6b52eb2cf46
+      FsAmi: ami-0427c4d57ea5b5ebc
+      WebserverAmi: ami-0c87439509a01e28b
+      MonitoringServerAmi: ami-0697f3c2a6c62c863
+      RecordingServerAmi: ami-055af486be73f9904
     arm64:
-      SbcSipAmi: ami-0dfd17b50bb4b2c0a
-      SbcRtpAmi: ami-050979afab1c9e9b8
-      FsAmi: ami-0a61adba1a015a450
-      WebserverAmi: ami-0dbd605c3d41680ea
-      MonitoringServerAmi: ami-037ae1d4c1d18d608
-      RecordingServerAmi: ami-0e77a3c10d297d0d4
+      SbcSipAmi: ami-0696189ecd4a770f6
+      SbcRtpAmi: ami-0093589bc0af34181
+      FsAmi: ami-040ad1daea3b0ad6f
+      WebserverAmi: ami-067c311e16c1d4ac5
+      MonitoringServerAmi: ami-0726c8945af204460
+      RecordingServerAmi: ami-01b708f60eff3337e
   us-west-2:
     amd64:
-      SbcSipAmi: ami-029e63193d4aa6d5f
-      SbcRtpAmi: ami-0863196f5211ed9f1
-      FsAmi: ami-0879e1c10e82e7074
-      WebserverAmi: ami-0acd4d90284d61c35
-      MonitoringServerAmi: ami-0eb6615242fb1a79e
-      RecordingServerAmi: ami-079e56dec0d34e198
+      SbcSipAmi: ami-06500d3fa7ab4df7d
+      SbcRtpAmi: ami-074d028357d78df3a
+      FsAmi: ami-0f8d51e3d345a9819
+      WebserverAmi: ami-033b4441fb1f35569
+      MonitoringServerAmi: ami-068490f38fb1ae1b8
+      RecordingServerAmi: ami-037778cb5088b7300
     arm64:
-      SbcSipAmi: ami-07626728fee69b935
-      SbcRtpAmi: ami-055249bcc3ad0fd87
-      FsAmi: ami-09905cf8e2cd5a7b3
-      WebserverAmi: ami-0847ee1559b384b78
-      MonitoringServerAmi: ami-082422da1c2ea3e9e
-      RecordingServerAmi: ami-0fcbe40f0625550bc
+      SbcSipAmi: ami-0ef0e9cd9bf26a5cd
+      SbcRtpAmi: ami-0a7ccb189010d1fb6
+      FsAmi: ami-0ddb0a2624bea0c22
+      WebserverAmi: ami-0c2c78fbd4e62499b
+      MonitoringServerAmi: ami-050a512ce023629f2
+      RecordingServerAmi: ami-0bc9faa7d7b3bdb0b
   ca-central-1:
     amd64:
-      SbcSipAmi: ami-0413e4f278d1bb9b5
-      SbcRtpAmi: ami-0baa00872c39db905
-      FsAmi: ami-023cfbeabe2a966f9
-      WebserverAmi: ami-0d7b913fec3abedbb
-      MonitoringServerAmi: ami-0293a4e47746dcb0a
-      RecordingServerAmi: ami-044124505a57df9a4
+      SbcSipAmi: ami-00b25e1412c67a860
+      SbcRtpAmi: ami-08fe5b1b7fc764b63
+      FsAmi: ami-01ce54028632e7af9
+      WebserverAmi: ami-02dd7e1289d0fb9fd
+      MonitoringServerAmi: ami-037cd74a8573cecb7
+      RecordingServerAmi: ami-03dd1316b06090e2a
     arm64:
-      SbcSipAmi: ami-0f14d1422497df8b5
-      SbcRtpAmi: ami-0c41a03eb0bff9534
-      FsAmi: ami-05c8c51ccbd99d661
-      WebserverAmi: ami-082c0bc79d94a7061
-      MonitoringServerAmi: ami-0a03e0a8bebabcac2
-      RecordingServerAmi: ami-002f4574e91e47956
+      SbcSipAmi: ami-01470f95d0e67898f
+      SbcRtpAmi: ami-0bf2555e07b0cc5a1
+      FsAmi: ami-0e3a93424735118bc
+      WebserverAmi: ami-02cec3b3d92d291c0
+      MonitoringServerAmi: ami-0afb3ff2252f09f77
+      RecordingServerAmi: ami-0eb01f4ab3916c7b3
   ca-west-1:
     amd64:
-      SbcSipAmi: ami-012f37ac1c1428cb6
-      SbcRtpAmi: ami-047aff269244b22b3
-      FsAmi: ami-0246eb2395adc281a
-      WebserverAmi: ami-038e7e07db587a73f
-      MonitoringServerAmi: ami-07dcf0d6a2ae22dcf
-      RecordingServerAmi: ami-00dbd887b7f27522b
+      SbcSipAmi: ami-0db1c88b5b483a3b8
+      SbcRtpAmi: ami-0b2681aafb26e09af
+      FsAmi: ami-0f4dbc332048d0c3c
+      WebserverAmi: ami-02ea6b44d67abd3ca
+      MonitoringServerAmi: ami-0d5ec2d460b77cab3
+      RecordingServerAmi: ami-06144b8426b491c9f
     arm64:
-      SbcSipAmi: ami-0474604db15a8beee
-      SbcRtpAmi: ami-0c581f7593991dc16
-      FsAmi: ami-02f68e7af2f674560
-      WebserverAmi: ami-0f63f6d126f8d4a07
-      MonitoringServerAmi: ami-0b1f0768080099950
-      RecordingServerAmi: ami-0088e8680c12d3db7
+      SbcSipAmi: ami-0494bb0bc229b8ad0
+      SbcRtpAmi: ami-006a82eeb345ee347
+      FsAmi: ami-0b1ade758107d2fb3
+      WebserverAmi: ami-04d08a7c5b38f4a0e
+      MonitoringServerAmi: ami-07f6cba6f25a4640b
+      RecordingServerAmi: ami-05ec4c1f351f82f8d
   sa-east-1:
     amd64:
-      SbcSipAmi: ami-045b3ca80b831baa1
-      SbcRtpAmi: ami-018d762f7051206c0
-      FsAmi: ami-06c65afae2325d08f
-      WebserverAmi: ami-0181476196beb798f
-      MonitoringServerAmi: ami-0080b99773ceece39
-      RecordingServerAmi: ami-0a8ba1f9d823a60ae
+      SbcSipAmi: ami-098580009a47a5b26
+      SbcRtpAmi: ami-0b75dd5cd5b364408
+      FsAmi: ami-0ed35a0b8c101f30e
+      WebserverAmi: ami-06bd9bbc812d4a1d9
+      MonitoringServerAmi: ami-0ceed56a28845a724
+      RecordingServerAmi: ami-086abb7d068fc0ebb
     arm64:
-      SbcSipAmi: ami-08b7bbd0f0851ed93
-      SbcRtpAmi: ami-0c6858e2695056f31
-      FsAmi: ami-0c01d2ae8af4066f9
-      WebserverAmi: ami-0c32663e4a1f3440d
-      MonitoringServerAmi: ami-08f044c48f7ddff68
-      RecordingServerAmi: ami-06c7c8b300d61260f
+      SbcSipAmi: ami-0ff8c27dd106c1a17
+      SbcRtpAmi: ami-03855bb44d06e6521
+      FsAmi: ami-056741619063cdfea
+      WebserverAmi: ami-04a86a9abfaabb997
+      MonitoringServerAmi: ami-0c6346e9a4381eba4
+      RecordingServerAmi: ami-0a8d24d11e8ffad67
   mx-central-1:
     amd64:
-      SbcSipAmi: ami-0dd3efaa590f56948
-      SbcRtpAmi: ami-0f9f1911000a0b14d
-      FsAmi: ami-007d0832c369d4e49
-      WebserverAmi: ami-0c53d7024588c59ce
-      MonitoringServerAmi: ami-07193c2abbe999786
-      RecordingServerAmi: ami-050ad58a13d22dbfc
+      SbcSipAmi: ami-001a2c45c63dfcff2
+      SbcRtpAmi: ami-0dce74dd8483a88b0
+      FsAmi: ami-05382dba722604c43
+      WebserverAmi: ami-0df5019e3f8688380
+      MonitoringServerAmi: ami-03d3d08f404ec0117
+      RecordingServerAmi: ami-0ce7c984d77095656
     arm64:
-      SbcSipAmi: ami-0caf5f9efa018cdcf
-      SbcRtpAmi: ami-0999fa7857d08627e
-      FsAmi: ami-0f64b108b511bc121
-      WebserverAmi: ami-04f889b08bd101c7c
-      MonitoringServerAmi: ami-08bc911827ad2d010
-      RecordingServerAmi: ami-0b3f750e0bdf98513
+      SbcSipAmi: ami-0833a87fb07b283e0
+      SbcRtpAmi: ami-0d664eed4cd54fa11
+      FsAmi: ami-0e29355c668c85eab
+      WebserverAmi: ami-0b0058c87cb336df7
+      MonitoringServerAmi: ami-0c3bbef670e5b7e0f
+      RecordingServerAmi: ami-0e2c8b48ad45e43cd
   eu-central-1:
     amd64:
-      SbcSipAmi: ami-0bf063791ce096eb6
-      SbcRtpAmi: ami-020abb86e0796c771
-      FsAmi: ami-013e344a2337f57df
-      WebserverAmi: ami-0af7d519bce11bb0b
-      MonitoringServerAmi: ami-0575788c56337d90e
-      RecordingServerAmi: ami-017a8f557bdd8ca70
+      SbcSipAmi: ami-0b6e240d75b7697a0
+      SbcRtpAmi: ami-0858b44da66c70567
+      FsAmi: ami-0e99b0efd8239c1bf
+      WebserverAmi: ami-07683d6d6ea17e4c0
+      MonitoringServerAmi: ami-0127403ff5fd660a6
+      RecordingServerAmi: ami-06c336890febc6c93
     arm64:
-      SbcSipAmi: ami-005c2c520b1d4fe05
-      SbcRtpAmi: ami-0b1ddce7ba1189795
-      FsAmi: ami-0c7fd7426dee351fe
-      WebserverAmi: ami-0c135b77d1cff6a94
-      MonitoringServerAmi: ami-05c07b7fa1e5df0cf
-      RecordingServerAmi: ami-099601de1bae0ea8a
+      SbcSipAmi: ami-04c35eb0383543b4a
+      SbcRtpAmi: ami-00d588d44c4fa054b
+      FsAmi: ami-01ad2ee47dd14c7bc
+      WebserverAmi: ami-0330c50b870f2a675
+      MonitoringServerAmi: ami-01172811b75e6d814
+      RecordingServerAmi: ami-0742ac573780681e5
   eu-central-2:
     amd64:
-      SbcSipAmi: ami-0523e6ff716d9e363
-      SbcRtpAmi: ami-0e604567b3556dcdc
-      FsAmi: ami-0dcee5e7797e961c5
-      WebserverAmi: ami-026bd0bfdf8883eaf
-      MonitoringServerAmi: ami-0cea9f0e99706d661
-      RecordingServerAmi: ami-0f665e15ab387d0e4
+      SbcSipAmi: ami-0b100faae8baa71fd
+      SbcRtpAmi: ami-00f38641270831516
+      FsAmi: ami-0cdf57f6df7897100
+      WebserverAmi: ami-0f07c6c5695f68789
+      MonitoringServerAmi: ami-05cd00c781c96c7ba
+      RecordingServerAmi: ami-008fd2c4fa802201d
     arm64:
-      SbcSipAmi: ami-07374b55f69dcc5f5
-      SbcRtpAmi: ami-061f0b13e4370ae0a
-      FsAmi: ami-0ad31bfe7dd549174
-      WebserverAmi: ami-0a755213473916667
-      MonitoringServerAmi: ami-0ab9bb77652ae1ddb
-      RecordingServerAmi: ami-082ae8a05bf0222be
+      SbcSipAmi: ami-0b4def6556e818dd3
+      SbcRtpAmi: ami-08d7470233b3ade60
+      FsAmi: ami-05a7358569b66edc7
+      WebserverAmi: ami-0030bc06d47404258
+      MonitoringServerAmi: ami-02ffcc20fcc87765b
+      RecordingServerAmi: ami-09df0ddf1ab453747
   eu-west-1:
     amd64:
-      SbcSipAmi: ami-0039fb988f88a89c9
-      SbcRtpAmi: ami-0d99ff85a478e4897
-      FsAmi: ami-037dcef0a1c6707c9
-      WebserverAmi: ami-0d096c5450aa4fd0a
-      MonitoringServerAmi: ami-00347bd06d2a58a2e
-      RecordingServerAmi: ami-00c2c17495c15aab8
+      SbcSipAmi: ami-079d930d478265f02
+      SbcRtpAmi: ami-070653b0df3550cfe
+      FsAmi: ami-03b86559f4c834328
+      WebserverAmi: ami-0a250c0f9db94ddbe
+      MonitoringServerAmi: ami-0045213c9a70fdde8
+      RecordingServerAmi: ami-0f1edfe9cec177f4f
     arm64:
-      SbcSipAmi: ami-0f1475e98cbdc5739
-      SbcRtpAmi: ami-067fda7d91326cd5e
-      FsAmi: ami-035b540373940776e
-      WebserverAmi: ami-0efae5e58e1dbe5b9
-      MonitoringServerAmi: ami-0ff98c513ebe66bdf
-      RecordingServerAmi: ami-012ff12767d63e8c7
+      SbcSipAmi: ami-067efe38070cb0edd
+      SbcRtpAmi: ami-0da76e0a8c2eabe88
+      FsAmi: ami-031f8eb0c6c5118a4
+      WebserverAmi: ami-0d2125020859e0ddc
+      MonitoringServerAmi: ami-0ab781ddb662cdeb2
+      RecordingServerAmi: ami-0a39f7ae6c21fc128
   eu-west-2:
     amd64:
-      SbcSipAmi: ami-0b2c3116edc343bc2
-      SbcRtpAmi: ami-09d20c443baf43dbe
-      FsAmi: ami-0ab08576fa74918ff
-      WebserverAmi: ami-0371164172c1d00f9
-      MonitoringServerAmi: ami-0fa0096ad78e4d37b
-      RecordingServerAmi: ami-06bdc6e061750317f
+      SbcSipAmi: ami-0f25e9b0c83e3ca09
+      SbcRtpAmi: ami-077c1835c35e65179
+      FsAmi: ami-06d400a63c2309b97
+      WebserverAmi: ami-0dd89340dbe273796
+      MonitoringServerAmi: ami-09f2302ff922eca7e
+      RecordingServerAmi: ami-04f0312786d15243a
     arm64:
-      SbcSipAmi: ami-033d23e49a9fedc73
-      SbcRtpAmi: ami-0744ca5b93baa912e
-      FsAmi: ami-00955abe1df7ff7a1
-      WebserverAmi: ami-0bc0cdc89a4dd48fa
-      MonitoringServerAmi: ami-08b6ae0f68ab7f631
-      RecordingServerAmi: ami-0ed00188cdfc96e9c
+      SbcSipAmi: ami-0e5fe9084ca54815d
+      SbcRtpAmi: ami-0edc3d11123caacf5
+      FsAmi: ami-0e614f3d3447f7867
+      WebserverAmi: ami-0607852cb549ca348
+      MonitoringServerAmi: ami-08ba340e8b7f28894
+      RecordingServerAmi: ami-0c6ceaa186fef6751
   eu-west-3:
     amd64:
-      SbcSipAmi: ami-0e55028f286b99bb7
-      SbcRtpAmi: ami-0a293d181af364cfc
-      FsAmi: ami-091f15803916d83bb
-      WebserverAmi: ami-09e6c0908d0005f46
-      MonitoringServerAmi: ami-03e9fc6467f7e56c5
-      RecordingServerAmi: ami-0f54c5123d5193502
+      SbcSipAmi: ami-0bd8593e4fb5000f6
+      SbcRtpAmi: ami-0a89f0abe1f0c8cb0
+      FsAmi: ami-05fb71528acd331e5
+      WebserverAmi: ami-0bcdb0df060b41872
+      MonitoringServerAmi: ami-0ef7282a9b0a6b8ba
+      RecordingServerAmi: ami-0864f244c9e9fa343
     arm64:
-      SbcSipAmi: ami-02dd15d800f442ea6
-      SbcRtpAmi: ami-00d596ebd39336b7d
-      FsAmi: ami-0900def301a8f559f
-      WebserverAmi: ami-0039192563bbe3013
-      MonitoringServerAmi: ami-03819cd654fa6fe40
-      RecordingServerAmi: ami-071297b1e19921187
+      SbcSipAmi: ami-075cfc5a79caef7be
+      SbcRtpAmi: ami-088dd960462175892
+      FsAmi: ami-085743c05cb8397af
+      WebserverAmi: ami-00f136aea257d68bf
+      MonitoringServerAmi: ami-0780cf95b8fbb0fd3
+      RecordingServerAmi: ami-0f4fd3c1cc39dd75d
   eu-north-1:
     amd64:
-      SbcSipAmi: ami-0fe401699f4ad6b41
-      SbcRtpAmi: ami-0c5d68b9e1cd82c2b
-      FsAmi: ami-01ff4d81068901603
-      WebserverAmi: ami-0656febf8be8a2811
-      MonitoringServerAmi: ami-0dab594fb80a2ca00
-      RecordingServerAmi: ami-05cc41fb704b91043
+      SbcSipAmi: ami-024dfd71a366a518f
+      SbcRtpAmi: ami-006a13cf66c68dab5
+      FsAmi: ami-0102f95f5254b2cea
+      WebserverAmi: ami-09ba13742ac3979c8
+      MonitoringServerAmi: ami-05bde5b167ca8e1a5
+      RecordingServerAmi: ami-04b1d9e6c48e82678
     arm64:
-      SbcSipAmi: ami-0a7dd1978eb941387
-      SbcRtpAmi: ami-02aa06f8815a95d7e
-      FsAmi: ami-00cfc8c770409b71e
-      WebserverAmi: ami-06216f3d013c77207
-      MonitoringServerAmi: ami-02673932651a7fdf2
-      RecordingServerAmi: ami-04be99f9407cfa541
+      SbcSipAmi: ami-07f838ba689b06acd
+      SbcRtpAmi: ami-07a09e8fbaf798c8a
+      FsAmi: ami-03197304f4e51ad8c
+      WebserverAmi: ami-05d44eabb84dc8719
+      MonitoringServerAmi: ami-04ff9b966c0833198
+      RecordingServerAmi: ami-013c5729037c4d5d6
   eu-south-1:
     amd64:
-      SbcSipAmi: ami-07dd6d4935a067b04
-      SbcRtpAmi: ami-05cfda9f859fe45d0
-      FsAmi: ami-023d7247325660204
-      WebserverAmi: ami-066ae32c554c5876d
-      MonitoringServerAmi: ami-0e050f5d3086dbcc6
-      RecordingServerAmi: ami-09615d9ec87de000c
+      SbcSipAmi: ami-0520d352925f6bed4
+      SbcRtpAmi: ami-0e448645d5635f654
+      FsAmi: ami-0cdca83b9771e1642
+      WebserverAmi: ami-099d664f116c40b99
+      MonitoringServerAmi: ami-05645c2eb00cacd60
+      RecordingServerAmi: ami-06674aed907a9da72
     arm64:
-      SbcSipAmi: ami-06cecf1cf7ed27131
-      SbcRtpAmi: ami-03f7b3765246e967b
-      FsAmi: ami-0bc275d88a03617a6
-      WebserverAmi: ami-0c9d5bb44a2c117d4
-      MonitoringServerAmi: ami-00eff4afc9dea44fe
-      RecordingServerAmi: ami-0be8fc206058f4b86
+      SbcSipAmi: ami-0cfca891ab5324c34
+      SbcRtpAmi: ami-06f969b0a025afeac
+      FsAmi: ami-0b4957fbe5e4b3953
+      WebserverAmi: ami-064f2bde09bdf3442
+      MonitoringServerAmi: ami-052d9e2866c6a50c5
+      RecordingServerAmi: ami-0877a65756db24580
   eu-south-2:
     amd64:
-      SbcSipAmi: ami-0efa1e883edfd041f
-      SbcRtpAmi: ami-0f38e1163c62b5d19
-      FsAmi: ami-0d65fa50e5f580709
-      WebserverAmi: ami-0057403f1f999622f
-      MonitoringServerAmi: ami-0c62fe548be6bbd86
-      RecordingServerAmi: ami-0d3124585af0668b5
+      SbcSipAmi: ami-00f9776d97c4e0fe3
+      SbcRtpAmi: ami-05d331cb98403f15c
+      FsAmi: ami-0b2d667aebfaff57e
+      WebserverAmi: ami-03b997b4236f03019
+      MonitoringServerAmi: ami-09e507105020e2cb8
+      RecordingServerAmi: ami-0cb0587e8c8d41e58
     arm64:
-      SbcSipAmi: ami-01714643ed62bc606
-      SbcRtpAmi: ami-0e8ab16234aa420e8
-      FsAmi: ami-03ccd39fbfb2aba54
-      WebserverAmi: ami-0845e7ffe594a2e40
-      MonitoringServerAmi: ami-08b5578ac6579c407
-      RecordingServerAmi: ami-0208197323deb7a40
+      SbcSipAmi: ami-0c7708135dd31f300
+      SbcRtpAmi: ami-07be0eb97fd3b2313
+      FsAmi: ami-0eebc87e4c905c36d
+      WebserverAmi: ami-02c6760508d171826
+      MonitoringServerAmi: ami-097accb0608be6e7a
+      RecordingServerAmi: ami-0bea0aac862c44e3c
   ap-south-1:
     amd64:
-      SbcSipAmi: ami-06e1bd0b9b446b57f
-      SbcRtpAmi: ami-04f48a8d61006ba8f
-      FsAmi: ami-0372d7a7c374d2349
-      WebserverAmi: ami-0e0e9ac2f59d479cb
-      MonitoringServerAmi: ami-01730194651397b92
-      RecordingServerAmi: ami-0ae932c2ee3598725
+      SbcSipAmi: ami-0e2e0b63e6208f756
+      SbcRtpAmi: ami-07afd4a34c2944d27
+      FsAmi: ami-07408049f3e1d36be
+      WebserverAmi: ami-093a3a8dd135eddf8
+      MonitoringServerAmi: ami-0eecf6ef9afc507c2
+      RecordingServerAmi: ami-043b4ce03df2aa3a4
     arm64:
-      SbcSipAmi: ami-04bc3858142c399f1
-      SbcRtpAmi: ami-05450a6c3daf687e7
-      FsAmi: ami-02d5e70eb7317c97f
-      WebserverAmi: ami-08632e55edddcd40c
-      MonitoringServerAmi: ami-0e21af8c22eda6b3a
-      RecordingServerAmi: ami-0ac6ea4f154be35d3
+      SbcSipAmi: ami-00cd0e8d785d4de21
+      SbcRtpAmi: ami-0b1796747957c9382
+      FsAmi: ami-03adca8f9a4dd0d92
+      WebserverAmi: ami-0ab4b62ea92f0dbdd
+      MonitoringServerAmi: ami-09302e8a10d5b48d8
+      RecordingServerAmi: ami-0bfd0c50e2681b4d0
   ap-south-2:
     amd64:
-      SbcSipAmi: ami-0a5fc25efdacca2c3
-      SbcRtpAmi: ami-0659dc3efb45a5ed6
-      FsAmi: ami-03da54ba0b84e6ca8
-      WebserverAmi: ami-098328dabebde58ea
-      MonitoringServerAmi: ami-03cfa04fe4a55c0d1
-      RecordingServerAmi: ami-04c99e221ea3d7d6f
+      SbcSipAmi: ami-092a78bdff0d6da0e
+      SbcRtpAmi: ami-0df29196a4637c232
+      FsAmi: ami-0d0cc37cbe4931477
+      WebserverAmi: ami-0598f7088eca30e0c
+      MonitoringServerAmi: ami-0b6a7fc580354ee6b
+      RecordingServerAmi: ami-038fa5b2b5b9fb053
     arm64:
-      SbcSipAmi: ami-04e2f5ebc79df200c
-      SbcRtpAmi: ami-09741b2ca87e198bc
-      FsAmi: ami-0e340431e39c02a41
-      WebserverAmi: ami-01e6952540b1936f0
-      MonitoringServerAmi: ami-0fb9ed610ec71b712
-      RecordingServerAmi: ami-0441404a1694ac871
+      SbcSipAmi: ami-06e735768c1e2e580
+      SbcRtpAmi: ami-041c659c891615961
+      FsAmi: ami-0c5cc1b626e0dab1e
+      WebserverAmi: ami-0a7257570ccc0fac1
+      MonitoringServerAmi: ami-0e9ee6ba3276a4bc8
+      RecordingServerAmi: ami-0b7c570052767a8c4
   ap-east-1:
     amd64:
-      SbcSipAmi: ami-0dfbee01328d819d7
-      SbcRtpAmi: ami-05f05fdb56299f0a9
-      FsAmi: ami-050c5fe9e4e6b3d79
-      WebserverAmi: ami-0c1127a6c37181c54
-      MonitoringServerAmi: ami-082be4cc2ac87569a
-      RecordingServerAmi: ami-085f6454def1c6458
+      SbcSipAmi: ami-0b5ec7eb215938eb9
+      SbcRtpAmi: ami-0894dba106a5b27fb
+      FsAmi: ami-078869869eb51f145
+      WebserverAmi: ami-092c2cce3f0eb7fb9
+      MonitoringServerAmi: ami-086a222ecbc6ddd4d
+      RecordingServerAmi: ami-03a7b7dba606785d8
     arm64:
-      SbcSipAmi: ami-0844ab7bb72d42287
-      SbcRtpAmi: ami-00ef65dff887f361d
-      FsAmi: ami-0032898543989ef0b
-      WebserverAmi: ami-04786a36109da91bd
-      MonitoringServerAmi: ami-09c20a2c6e4b3a51c
-      RecordingServerAmi: ami-00dd1fac314339e99
+      SbcSipAmi: ami-026ac5eb72b74becc
+      SbcRtpAmi: ami-03e1f889c7d52c493
+      FsAmi: ami-044249d9d665a7d7f
+      WebserverAmi: ami-0b4292efcc5257bcb
+      MonitoringServerAmi: ami-0f8fd0f7c80f98e5e
+      RecordingServerAmi: ami-037695d037ffb0c26
   ap-east-2:
     amd64:
-      SbcSipAmi: ami-09db78d1b7bf48935
-      SbcRtpAmi: ami-098d2ac47fae740d7
-      FsAmi: ami-09c63746dc63191ea
-      WebserverAmi: ami-0839e791aa345178c
-      MonitoringServerAmi: ami-0048005b76c0a2a82
-      RecordingServerAmi: ami-05bb4f4687ab370b9
+      SbcSipAmi: ami-00722299310e61b8a
+      SbcRtpAmi: ami-0892772efff8d4468
+      FsAmi: ami-01628878cfaa11734
+      WebserverAmi: ami-08a34f3fc90c0b159
+      MonitoringServerAmi: ami-0a3462bbbb2470aac
+      RecordingServerAmi: ami-022eb256854556084
     arm64:
-      SbcSipAmi: ami-057df0b3f9a857a01
-      SbcRtpAmi: ami-04b42c37672eb036a
-      FsAmi: ami-0a4c31e67614e6aa7
-      WebserverAmi: ami-0c2b944904de1fe68
-      MonitoringServerAmi: ami-00c5ed7eaca3ed86d
-      RecordingServerAmi: ami-024012ed916507e48
+      SbcSipAmi: ami-0b9511db467a5d0be
+      SbcRtpAmi: ami-0dc8e2d54df63a685
+      FsAmi: ami-08a2523c5a70e59ec
+      WebserverAmi: ami-0bf173540f0de7f00
+      MonitoringServerAmi: ami-00709304778381f74
+      RecordingServerAmi: ami-0c4e93a3ef13afb9d
   ap-southeast-1:
     amd64:
-      SbcSipAmi: ami-0a9dd230af460eecf
-      SbcRtpAmi: ami-0ededba37dc4b9f19
-      FsAmi: ami-07b7bffb7c39bde34
-      WebserverAmi: ami-0f116d659b10bbfd0
-      MonitoringServerAmi: ami-08add489b2705e1ab
-      RecordingServerAmi: ami-0065c45840653e7e9
+      SbcSipAmi: ami-05da1c380a5d0d7db
+      SbcRtpAmi: ami-05436b2b337d6d744
+      FsAmi: ami-076635c8ee32f2810
+      WebserverAmi: ami-0d9ca3a059a29f252
+      MonitoringServerAmi: ami-068e87d6caadbabfa
+      RecordingServerAmi: ami-00a5b734e1e85e859
     arm64:
-      SbcSipAmi: ami-0c835b7eb83830e99
-      SbcRtpAmi: ami-0ca9cf049a8ceccc6
-      FsAmi: ami-04b753bd3570be58f
-      WebserverAmi: ami-0be894b35b5806b77
-      MonitoringServerAmi: ami-021e823c7bce54b83
-      RecordingServerAmi: ami-0c5ea814c6dab1bab
+      SbcSipAmi: ami-0b8f6bfcb6a3f2bd8
+      SbcRtpAmi: ami-0c951575bc4ebf74c
+      FsAmi: ami-06563763c78218495
+      WebserverAmi: ami-0bc90449465a3e185
+      MonitoringServerAmi: ami-0fc2ea249415986d6
+      RecordingServerAmi: ami-0b0b5fac66784dc71
   ap-southeast-2:
     amd64:
-      SbcSipAmi: ami-0008a2f091bee0b92
-      SbcRtpAmi: ami-0af039a4e44ddefeb
-      FsAmi: ami-05251d132ed94e6dd
-      WebserverAmi: ami-08e33da50c703d6bc
-      MonitoringServerAmi: ami-09847b038e2984714
-      RecordingServerAmi: ami-0898c03f9cb962c15
+      SbcSipAmi: ami-091d0e8c4ed24ae6e
+      SbcRtpAmi: ami-0cc3f2c00e5860ccf
+      FsAmi: ami-01cd2c0ede46a2a5a
+      WebserverAmi: ami-09751a9d0ebaa32fc
+      MonitoringServerAmi: ami-093f9829d6139884f
+      RecordingServerAmi: ami-03008dbd4280ad301
     arm64:
-      SbcSipAmi: ami-07971df8b05ddd550
-      SbcRtpAmi: ami-0fddf3b159e5064a1
-      FsAmi: ami-059c2bdb97cb0264d
-      WebserverAmi: ami-0cf6b489097d06ceb
-      MonitoringServerAmi: ami-063bad6942147393c
-      RecordingServerAmi: ami-0f593cb7b7e11bbaa
+      SbcSipAmi: ami-0b069fcec1d1135b8
+      SbcRtpAmi: ami-0fc6bb959f11c9d01
+      FsAmi: ami-02969e5a566ed095d
+      WebserverAmi: ami-02ca9608964ea449a
+      MonitoringServerAmi: ami-04b461e85db22dd48
+      RecordingServerAmi: ami-03d0f649ad46b5520
   ap-southeast-3:
     amd64:
-      SbcSipAmi: ami-0ef75f66ae906f35a
-      SbcRtpAmi: ami-0665c9b7bbebe2b71
-      FsAmi: ami-045b11701bd7fa51d
-      WebserverAmi: ami-0d666dd3732f508cf
-      MonitoringServerAmi: ami-01b3b40dd1c04604a
-      RecordingServerAmi: ami-07881c259b3688ae8
+      SbcSipAmi: ami-0ee20d7d03048f334
+      SbcRtpAmi: ami-060740b94bfc81368
+      FsAmi: ami-06ca1e506ce8414aa
+      WebserverAmi: ami-015dd01f044e4ef68
+      MonitoringServerAmi: ami-093e0034509a9abe8
+      RecordingServerAmi: ami-0b7f028f5196a7e75
     arm64:
-      SbcSipAmi: ami-07fec8d26c71e6d64
-      SbcRtpAmi: ami-0222cb2ca890ec160
-      FsAmi: ami-0bf72428f50f34d36
-      WebserverAmi: ami-025aa3f8b7323d52b
-      MonitoringServerAmi: ami-0699b028c0ade5d43
-      RecordingServerAmi: ami-00e340019aa46dfcd
+      SbcSipAmi: ami-0951b9d92b5e03887
+      SbcRtpAmi: ami-094a13c7f78b086c4
+      FsAmi: ami-069907a65332f64a2
+      WebserverAmi: ami-02aefdb76380bb9e9
+      MonitoringServerAmi: ami-077ecd16f8b4abaeb
+      RecordingServerAmi: ami-0ec36d7c75a6ed0ff
   ap-southeast-4:
     amd64:
-      SbcSipAmi: ami-0130672639c833458
-      SbcRtpAmi: ami-04e2ab35a08a91506
-      FsAmi: ami-0d39d469019aca595
-      WebserverAmi: ami-02f9ad9d0af7f4f84
-      MonitoringServerAmi: ami-00175117b1b58e498
-      RecordingServerAmi: ami-0652a371b3c7b8ff1
+      SbcSipAmi: ami-01668a6dc2baaa3b4
+      SbcRtpAmi: ami-091217c14bd07af72
+      FsAmi: ami-01169d74a7980fd12
+      WebserverAmi: ami-053144a64dd0e1a35
+      MonitoringServerAmi: ami-00d0f31f2bfd933d2
+      RecordingServerAmi: ami-081c0840f187525f4
     arm64:
-      SbcSipAmi: ami-0a2b29dcf1198c085
-      SbcRtpAmi: ami-0a8dcc946c9230ba9
-      FsAmi: ami-0bcd1bd3ec907c8f2
-      WebserverAmi: ami-01f381c6f241fa510
-      MonitoringServerAmi: ami-02bcaf63d040b58c3
-      RecordingServerAmi: ami-09db8487d8453ce41
+      SbcSipAmi: ami-0db07e604d5c5373b
+      SbcRtpAmi: ami-045104ede025e4ac7
+      FsAmi: ami-0d734ff1bfe23a50e
+      WebserverAmi: ami-01d7a780259b53a84
+      MonitoringServerAmi: ami-02c0ff3ac1ec178a5
+      RecordingServerAmi: ami-079c5100bda90a22c
   ap-southeast-5:
     amd64:
-      SbcSipAmi: ami-0efc972946cfabafb
-      SbcRtpAmi: ami-00b0afa5963cb03ab
-      FsAmi: ami-01e3c72c87b1f605a
-      WebserverAmi: ami-0a8f2d6f8c3bb674d
-      MonitoringServerAmi: ami-0b66e9fc6deb7e824
-      RecordingServerAmi: ami-0c563876ec1633b79
+      SbcSipAmi: ami-0748739f17c08ad17
+      SbcRtpAmi: ami-0c43c3507edf6fd5f
+      FsAmi: ami-0a5fd2a68c0875bb1
+      WebserverAmi: ami-039d551a9342e59b4
+      MonitoringServerAmi: ami-070e527172c78a75c
+      RecordingServerAmi: ami-05e7279ea4384f96d
     arm64:
-      SbcSipAmi: ami-0b61d31940da83d2a
-      SbcRtpAmi: ami-0a69068fd877c7ea1
-      FsAmi: ami-0cde1ad90171d5645
-      WebserverAmi: ami-0eadc384b8e9b9026
-      MonitoringServerAmi: ami-092985dc024ac6003
-      RecordingServerAmi: ami-028cde35217b114bd
+      SbcSipAmi: ami-043e33f11df8cd7c6
+      SbcRtpAmi: ami-026f4d93cc1a8879d
+      FsAmi: ami-01744b5476098b50b
+      WebserverAmi: ami-06fde9852fdcdc6c3
+      MonitoringServerAmi: ami-0e6ada2a690c1b35a
+      RecordingServerAmi: ami-0375721f603047793
   ap-southeast-6:
     amd64:
-      SbcSipAmi: ami-0ab9bb9d2ceb9f68d
-      SbcRtpAmi: ami-0dbedf349b4b2c0ea
-      FsAmi: ami-09170b87796f84442
-      WebserverAmi: ami-0e4254228e409db05
-      MonitoringServerAmi: ami-0ecb3ed993c37d171
-      RecordingServerAmi: ami-05f1e4292ad1c1fc1
+      SbcSipAmi: ami-0cc220f29a391b165
+      SbcRtpAmi: ami-00dfa16bacd108e88
+      FsAmi: ami-080c27f719f5222c6
+      WebserverAmi: ami-043d111469624f633
+      MonitoringServerAmi: ami-0e5d578755c8cc82e
+      RecordingServerAmi: ami-099e1393e39de8df4
     arm64:
-      SbcSipAmi: ami-02003ae60aba0a402
-      SbcRtpAmi: ami-0a091680d11f379fc
-      FsAmi: ami-0b5e69c30a150ac65
-      WebserverAmi: ami-0109b0a25e02c6114
-      MonitoringServerAmi: ami-02425fe1e151daef5
-      RecordingServerAmi: ami-09628ed019521a729
+      SbcSipAmi: ami-08c66b395ece01756
+      SbcRtpAmi: ami-0eb59839481476c31
+      FsAmi: ami-0ddbfff62fa537901
+      WebserverAmi: ami-09118c6da058b8fff
+      MonitoringServerAmi: ami-071d144c421f5b0a1
+      RecordingServerAmi: ami-06edc00e0e2a2d825
   ap-southeast-7:
     amd64:
-      SbcSipAmi: ami-05d18b0e1625f5149
-      SbcRtpAmi: ami-0e523678fcffdf119
-      FsAmi: ami-02a7bef95b179d7f3
-      WebserverAmi: ami-00d7f962c654a2d56
-      MonitoringServerAmi: ami-0c21ab236018b12d3
-      RecordingServerAmi: ami-0d9d468d6e923dbf4
+      SbcSipAmi: ami-0ded1d63efb8442a0
+      SbcRtpAmi: ami-06e72cea24272e60a
+      FsAmi: ami-00659e96b8d418eac
+      WebserverAmi: ami-051838b862a4d57a8
+      MonitoringServerAmi: ami-0d547b06e89d728f2
+      RecordingServerAmi: ami-038393f351cecde12
     arm64:
-      SbcSipAmi: ami-09c4afbea43f4d6fc
-      SbcRtpAmi: ami-0400719ad45497d4f
-      FsAmi: ami-01832c900429582ab
-      WebserverAmi: ami-0b9a295e71f8a4fe9
-      MonitoringServerAmi: ami-0eb5855cde8993e7c
-      RecordingServerAmi: ami-0e4b87fd4e4b882a1
+      SbcSipAmi: ami-0ffb151b10e69b093
+      SbcRtpAmi: ami-043fef81e09440294
+      FsAmi: ami-01ee210a75d194f7b
+      WebserverAmi: ami-0122c1ab553379d61
+      MonitoringServerAmi: ami-039bf665f2c93017f
+      RecordingServerAmi: ami-0b1106033eeee7a43
   ap-northeast-1:
     amd64:
-      SbcSipAmi: ami-016a519106e805633
-      SbcRtpAmi: ami-0faf9b5d2eacc37b3
-      FsAmi: ami-0eb1d53322a1650c0
-      WebserverAmi: ami-04cdc9e8408f4ca2e
-      MonitoringServerAmi: ami-0560566906fd9518b
-      RecordingServerAmi: ami-0bf506d5ef019f6a9
+      SbcSipAmi: ami-05d12db203fb30e21
+      SbcRtpAmi: ami-00cc8235ae66e51ac
+      FsAmi: ami-0338a5013cd25a295
+      WebserverAmi: ami-09e424e8e40900aea
+      MonitoringServerAmi: ami-0e95d50df44b9620f
+      RecordingServerAmi: ami-07dba48a01fd01174
     arm64:
-      SbcSipAmi: ami-08dfc71d7e4e016a1
-      SbcRtpAmi: ami-083a2b008e0328b31
-      FsAmi: ami-0282c36c54abd4293
-      WebserverAmi: ami-034d9555d313b232a
-      MonitoringServerAmi: ami-05284b8a1d6aba4d2
-      RecordingServerAmi: ami-070fdfd6505e8e8cc
+      SbcSipAmi: ami-03e973aeb815e0105
+      SbcRtpAmi: ami-0c708ab885ec59fa4
+      FsAmi: ami-08a9a5c86a8daacf8
+      WebserverAmi: ami-0b1acb67fe9180c29
+      MonitoringServerAmi: ami-0fe64823e2c75b6f1
+      RecordingServerAmi: ami-01ddca85c0c1eb1c0
   ap-northeast-2:
     amd64:
-      SbcSipAmi: ami-031025a89ffdd8830
-      SbcRtpAmi: ami-07e554e4fedadde15
-      FsAmi: ami-0f857b19cb1c26497
-      WebserverAmi: ami-047e1bb41a36c87d3
-      MonitoringServerAmi: ami-022f7866df726f9a1
-      RecordingServerAmi: ami-0940fdc66246a9ce2
+      SbcSipAmi: ami-0b10a03fbf4508861
+      SbcRtpAmi: ami-07d75a6938b6b0ddd
+      FsAmi: ami-0b09e529f8644cfa0
+      WebserverAmi: ami-0069a238d97bf1fd2
+      MonitoringServerAmi: ami-089af3a5efbba869c
+      RecordingServerAmi: ami-08bb482ba6a432469
     arm64:
-      SbcSipAmi: ami-0267a3922c3d059b8
-      SbcRtpAmi: ami-061991c29ca9f9a07
-      FsAmi: ami-0b4a7634f069aa145
-      WebserverAmi: ami-0e767f6d969e1f144
-      MonitoringServerAmi: ami-0197fcda526cc5ad2
-      RecordingServerAmi: ami-039ee490bb65dd48f
+      SbcSipAmi: ami-0da87d3c25af676ae
+      SbcRtpAmi: ami-017a124e2183f6538
+      FsAmi: ami-00cbe2035e92dcbb3
+      WebserverAmi: ami-056fb622de1396570
+      MonitoringServerAmi: ami-0871b510ea140bc12
+      RecordingServerAmi: ami-058c762f14c932c65
   ap-northeast-3:
     amd64:
-      SbcSipAmi: ami-05aa49a941c468b38
-      SbcRtpAmi: ami-00f015136ac1339e3
-      FsAmi: ami-06846cb8ce4f890c9
-      WebserverAmi: ami-0b2279599b40dc125
-      MonitoringServerAmi: ami-01a4bf93652df0b1e
-      RecordingServerAmi: ami-001952d3a0ea3107c
+      SbcSipAmi: ami-0432e2d15e50f30b2
+      SbcRtpAmi: ami-0ac4efb91a1bf5d96
+      FsAmi: ami-03b86bb2a3d37697c
+      WebserverAmi: ami-0efcad8a6534c16f1
+      MonitoringServerAmi: ami-0755584d2ffc55cbb
+      RecordingServerAmi: ami-0b71fe0a41ca602a1
     arm64:
-      SbcSipAmi: ami-058e89428fdf79d35
-      SbcRtpAmi: ami-08b766e6ed76781cd
-      FsAmi: ami-093173d1d31c33456
-      WebserverAmi: ami-0aecc1c15d078e153
-      MonitoringServerAmi: ami-0282e7ef7ba45cc65
-      RecordingServerAmi: ami-0461a3ef4633f5fa2
+      SbcSipAmi: ami-0253647a277177f0e
+      SbcRtpAmi: ami-0666df32275fe949c
+      FsAmi: ami-0250c70dcaa632828
+      WebserverAmi: ami-066a9345384ba054c
+      MonitoringServerAmi: ami-0e7cfa44ff03c4e50
+      RecordingServerAmi: ami-03ee6735e29fa0069
 
