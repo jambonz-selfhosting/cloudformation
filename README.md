@@ -219,6 +219,9 @@ templates deliberately carry no `Mappings` section, since `generate-cf.sh`
 injects `Arch2AMI` and `ArchInstanceTypeDefaults` when it produces the
 deployable per-region template.
 
+CI also runs `.github/check-templates.sh`, which fails if a committed template contains
+AMI IDs or a `Mappings` section. Only the output of `generate-cf.sh` should be deployable.
+
 Note that `aws cloudformation validate-template` cannot be used on the medium
 and large templates - they exceed the 51,200 byte limit for an inline template
 body - which is why cfn-lint is the check that matters here.
