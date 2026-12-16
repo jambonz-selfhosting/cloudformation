@@ -2315,6 +2315,7 @@ Resources:
                     instance_var: 'INSTANCE_ID',
                     out_file: '$HOME/.pm2/logs/outbound.log',
                     err_file: '$HOME/.pm2/logs/outbound.log',
+                    merge_logs: true,
                     exec_mode: 'fork',
                     instances: 1,
                     autorestart: true,
