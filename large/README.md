@@ -286,7 +286,7 @@ path to it.
 | Feature server SIP | 5060 tcp and udp | SIP servers |
 | Feature server RTP | 16000-32000/udp | RTP servers |
 | SIP server SIP, from inside | 5060 tcp and udp | feature servers and the other SIP servers; udp only from the RTP servers |
-| SIP server DTMF events | 22224-22233/udp | RTP servers |
+| SIP server DTMF events | 22224-22242/udp | RTP servers |
 | RTP server rtpengine control | 22222/udp, 8080 | SIP servers |
 | RTP server SIP OPTIONS | 5060/udp | SIP servers |
 | RTP server media, from inside | 40000-60000/udp | feature servers and the other RTP servers |

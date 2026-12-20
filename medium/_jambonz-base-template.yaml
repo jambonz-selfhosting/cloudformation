@@ -1341,7 +1341,7 @@ Resources:
       GroupId: !Ref SbcSecurityGroup
       IpProtocol: udp
       FromPort: 22224
-      ToPort: 22233
+      ToPort: 22242
       SourceSecurityGroupId: !Ref SbcSecurityGroup
       Description: DTMF events from the rtpengine sidecar
 
@@ -2327,6 +2327,7 @@ Resources:
                       JAMBONES_NETWORK_CIDR: '${VPC_CIDR}',
                       JAMBONES_RTPENGINE_INJECT_DTMF_ALWAYS: 0,
                       JAMBONES_RTPENGINE_UDP_PORT: 6000,
+                      DTMF_LISTEN_PORT: 22234,
                       JAMBONES_RTPENGINES: '127.0.0.1:22222',
                       MIN_CALL_LIMIT: 9999,
                       RTPENGINE_PING_INTERVAL: 30000,
@@ -2375,6 +2376,7 @@ Resources:
                       JAMBONES_NETWORK_CIDR: '${VPC_CIDR}',
                       JAMBONES_RTPENGINE_INJECT_DTMF_ALWAYS: 0,
                       JAMBONES_RTPENGINE_UDP_PORT: 7000,
+                      DTMF_LISTEN_PORT: 22224,
                       JAMBONES_RTPENGINES: '127.0.0.1:22222',
                       DRACHTIO_HOST: '127.0.0.1',
                       DRACHTIO_PORT: 9022,
