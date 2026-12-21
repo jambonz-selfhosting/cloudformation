@@ -256,7 +256,7 @@ path to it.
 | Feature server SIP | 5060 tcp and udp | SBC servers |
 | Feature server RTP | 16000-32000/udp | SBC servers |
 | SBC SIP, from inside | 5060 tcp and udp | feature servers and the other SBC servers |
-| SBC DTMF events | 22224-22233/udp | the other SBC servers |
+| SBC DTMF events | 22224-22242/udp | the other SBC servers |
 | SBC media, from inside | 40000-60000/udp | feature servers and the other SBC servers |
 
 InfluxDB and the SIP capture store have no login in this release, so these rules are what
